@@ -1,0 +1,96 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+}
+
+model ProductBundle {
+  id                 String   @id @default(cuid())
+  mainProductId      String
+  bundleProductId    String
+  discountPercentage Float
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model FreeGiftPromotion {
+  id              String   @id @default(cuid())
+  minimumSpend    Float
+  freeProductId   String
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Shop {
+  id            String   @id @default(cuid())
+  domain        String   @unique
+  accessToken   String
+  subscription  Subscription?
+}
+
+model Subscription {
+  id              String   @id @default(cuid())
+  shopId          String   @unique
+  shop            Shop     @relation(fields: [shopId], references: [id])
+  shopifySubId    String   // Shopify's subscription GID
+  name            String   // Plan name
+  price           Float
+  status          String   // ACTIVE, CANCELLED, etc.
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model DiscountAnalytics {
+  id                   String   @id @default(uuid())
+  shopId               String
+  discountId           String
+  discountType         String   // 'BOGO' or 'VOLUME'
+  appliedAt            DateTime
+  discountAmount       Float
+  orderId              String?
+  productIds           String // list of product GIDs
+  purchasedProductIds  String?  // NEW: products bought during discount
+  cartValue            Float?
+  cartSize             Int?     // NEW: number of items in cart
+  conversionRate       Float?   // NEW: conversion %
+  deviceType           String?  // NEW: 'desktop' or 'mobile'
+  region               String?  // NEW: geography
+  createdAt            DateTime @default(now())
+}
+
+model WidgetView {
+  id           String   @id @default(uuid())
+  shopId       String
+  discountId   String
+  discountType String
+  viewedAt     DateTime @default(now())
+}

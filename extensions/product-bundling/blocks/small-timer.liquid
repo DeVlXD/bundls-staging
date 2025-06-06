@@ -1,0 +1,87 @@
+<div 
+  id="small-timer-{{ block.id }}" 
+  class="small-timer-widget"
+  data-widget-id="{{ block.settings.widget_id }}"
+  style="display: none;"
+>
+  <div class="timer-content">
+    <div class="countdown-display">
+      <span class="time-display">Loading...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const widgetElement = document.getElementById('small-timer-{{ block.id }}');
+    const widgetId = widgetElement.dataset.widgetId;
+    
+    if (!widgetId) return;
+    
+    fetch(`${window.location.origin}/apps/your-app-proxy/widgets/${widgetId}`)
+      .then(response => response.json())
+      .then(data => {
+        if (data.isActive && new Date(data.endDate + 'T' + data.endTime) > new Date()) {
+          initializeSmallTimer(widgetElement, data);
+        }
+      })
+      .catch(console.error);
+    
+    function initializeSmallTimer(element, config) {
+      element.style.cssText = `
+        background: ${config.bgColor};
+        color: ${config.textColor};
+        padding: 8px 16px;
+        border-radius: 6px;
+        display: inline-block;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 10px 0;
+      `;
+      
+      const endTime = new Date(config.endDate + 'T' + config.endTime);
+      const timeDisplay = element.querySelector('.time-display');
+      
+      function updateTimer() {
+        const now = new Date();
+        const timeLeft = endTime - now;
+        
+        if (timeLeft <= 0) {
+          element.style.display = 'none';
+          return;
+        }
+        
+        const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+        
+        let display = '';
+        if (config.showDays && days > 0) display += `${days}d `;
+        display += `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        if (config.showSeconds) display += `:${seconds.toString().padStart(2, '0')}`;
+        
+        timeDisplay.textContent = display;
+      }
+      
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Small Timer",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "widget_id",
+      "label": "Widget ID",
+      "info": "Enter the widget ID from your app dashboard"
+    }
+  ]
+}
+{% endschema %}

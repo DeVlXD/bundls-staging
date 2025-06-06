@@ -1,0 +1,42 @@
+.timer-bar-widget {
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 1000;
+  }
+  
+  .timer-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .countdown-display {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .small-timer-widget {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+  
+  .small-timer-widget:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+  
+  @media (max-width: 768px) {
+    .timer-content {
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .timer-bar-widget {
+      padding: 10px 15px !important;
+      font-size: 14px !important;
+    }
+  }

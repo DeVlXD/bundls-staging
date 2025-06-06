@@ -1,0 +1,97 @@
+{% comment %}
+  Volume Discount - Theme App Extension Block
+{% endcomment %}
+
+{% schema %}
+  {
+    "name": "Volume Discount",
+    "target": "section",
+    "settings": [
+      {
+        "type": "color",
+        "id": "background_color",
+        "label": "Background Color",
+        "default": "#e8f5e9"
+      },
+      {
+        "type": "color",
+        "id": "border_color",
+        "label": "Border Color",
+        "default": "#2ecc71"
+      },
+      {
+        "type": "color",
+        "id": "heading_color",
+        "label": "Heading Color",
+        "default": "#27ae60"
+      },
+      {
+        "type": "color",
+        "id": "text_color",
+        "label": "Text Color",
+        "default": "#2c3e50"
+      },
+      {
+        "type": "color",
+        "id": "highlight_color",
+        "label": "Highlight Color (for bold text)",
+        "default": "#16a085"
+      }
+    ]
+  }
+  {% endschema %}
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  {% comment %}
+    Store color settings in variables for easy access
+  {% endcomment %}
+  {%- liquid
+    assign bg_color = block.settings.background_color | default: "#e8f5e9"
+    assign border_color = block.settings.border_color | default: "#2ecc71"
+    assign heading_color = block.settings.heading_color | default: "#27ae60"
+    assign text_color = block.settings.text_color | default: "#2c3e50"
+    assign highlight_color = block.settings.highlight_color | default: "#16a085"
+  -%}
+  
+  <div id="volume-discount-container-{{ block.id }}">
+    <div class="volume-discount-block volume-block-{{ block.id }}">
+      <h3>Buy More, Save More!</h3>
+      <p>Buy <strong>4</strong> or more items and get <strong>20% off</strong>!</p>
+    </div>
+  </div>
+  
+  <style>
+    .volume-block-{{ block.id }} {
+      padding: 16px;
+      border: 2px dashed {{ border_color }} !important;
+      background-color: {{ bg_color }} !important;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      border-radius: 10px;
+      margin-top: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .volume-block-{{ block.id }} h3 {
+      color: {{ heading_color }} !important;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .volume-block-{{ block.id }} p {
+      color: {{ text_color }} !important;
+      line-height: 1.6;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .volume-block-{{ block.id }} strong {
+      color: {{ highlight_color }} !important;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>

@@ -1,0 +1,733 @@
+{%- assign theme = block.settings.visual_theme -%}
+{%- assign bar_type = block.settings.bar_type -%}
+{%- assign marquee_theme = block.settings.marquee_theme -%}
+
+{%- if bar_type == 'marquee' -%}
+  {%- case marquee_theme -%}
+    {%- when 'neon-runner' -%}
+      {%- assign background = 'linear-gradient(90deg, #0a0a0a, #1a1a2e, #16213e)' -%}
+      {%- assign text = '#00ff88' -%}
+      {%- assign button = '#ff0080' -%}
+      {%- assign font = "'Orbitron', monospace" -%}
+      {%- assign accent = '#00d4ff' -%}
+    {%- when 'fire-scroll' -%}
+      {%- assign background = 'linear-gradient(90deg, #ff4e50, #f9ca24, #ff4e50)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#ee5a24' -%}
+      {%- assign font = "Impact, 'Arial Black', sans-serif" -%}
+      {%- assign accent = '#ffa502' -%}
+    {%- when 'galaxy-drift' -%}
+      {%- assign background = 'linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#4facfe' -%}
+      {%- assign font = "'Roboto', sans-serif" -%}
+      {%- assign accent = '#a8edea' -%}
+    {%- when 'retro-wave' -%}
+      {%- assign background = 'linear-gradient(90deg, #ff006e, #8338ec, #3a86ff, #ff006e)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#fb5607' -%}
+      {%- assign font = "'Courier New', monospace" -%}
+      {%- assign accent = '#ffbe0b' -%}
+    {%- when 'ocean-wave' -%}
+      {%- assign background = 'linear-gradient(90deg, #0077be, #00a8cc, #0096c7, #0077be)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#023047' -%}
+      {%- assign font = "'Verdana', sans-serif" -%}
+      {%- assign accent = '#90e0ef' -%}
+    {%- when 'sunset-flow' -%}
+      {%- assign background = 'linear-gradient(90deg, #ff9068, #fd746c, #ff6b6b, #ff9068)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#c44569' -%}
+      {%- assign font = "'Georgia', serif" -%}
+      {%- assign accent = '#f8b500' -%}
+    {%- when 'cyber-pulse' -%}
+      {%- assign background = 'linear-gradient(90deg, #0f3460, #16537e, #1e6091, #0f3460)' -%}
+      {%- assign text = '#00d9ff' -%}
+      {%- assign button = '#7209b7' -%}
+      {%- assign font = "'Roboto Mono', monospace" -%}
+      {%- assign accent = '#ff073a' -%}
+    {%- when 'emerald-stream' -%}
+      {%- assign background = 'linear-gradient(90deg, #134e5e, #71b280, #a8e6cf, #134e5e)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#2d5a27' -%}
+      {%- assign font = "'Ubuntu', sans-serif" -%}
+      {%- assign accent = '#88d8c0' -%}
+    {%- else -%}
+      {%- assign background = 'linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#4facfe' -%}
+      {%- assign font = "'Arial', sans-serif" -%}
+      {%- assign accent = '#a8edea' -%}
+  {%- endcase -%}
+{%- else -%}
+  {%- case theme -%}
+    {%- when 'purple-glow' -%}
+      {%- assign background = 'linear-gradient(90deg, #5e4b8b, #b084cc)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#d2b7f0' -%}
+      {%- assign font = 'Georgia, serif' -%}
+    {%- when 'pastel-gradient' -%}
+      {%- assign background = 'linear-gradient(to right, #fbc2eb, #a6c1ee)' -%}
+      {%- assign text = '#333333' -%}
+      {%- assign button = '#f78fb3' -%}
+      {%- assign font = "'Comic Sans MS', cursive, sans-serif" -%}
+    {%- when 'minimal-light' -%}
+      {%- assign background = '#ffffff' -%}
+      {%- assign text = '#222222' -%}
+      {%- assign button = '#333333' -%}
+      {%- assign font = "'Poppins', sans-serif" -%}
+    {%- when 'minty-fresh' -%}
+      {%- assign background = 'linear-gradient(to right, #a8edea, #fed6e3)' -%}
+      {%- assign text = '#1b1b1b' -%}
+      {%- assign button = '#00b894' -%}
+      {%- assign font = "'Trebuchet MS', sans-serif" -%}
+    {%- when 'urgent-dark' -%}
+      {%- assign background = '#000000' -%}
+      {%- assign text = '#FF5E57' -%}
+      {%- assign button = '#FF5E57' -%}
+      {%- assign font = "'Courier New', monospace" -%}
+    {%- when 'ocean-blue' -%}
+      {%- assign background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#4facfe' -%}
+      {%- assign font = "'Verdana', sans-serif" -%}
+    {%- when 'sunset-orange' -%}
+      {%- assign background = 'linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%)' -%}
+      {%- assign text = '#2c2c2c' -%}
+      {%- assign button = '#ff6b6b' -%}
+      {%- assign font = "'Palatino Linotype', serif" -%}
+    {%- when 'neon-cyber' -%}
+      {%- assign background = 'linear-gradient(45deg, #0f0f23, #1a1a2e)' -%}
+      {%- assign text = '#00ff88' -%}
+      {%- assign button = '#ff0080' -%}
+      {%- assign font = "'Orbitron', sans-serif" -%}
+    {%- when 'golden-luxury' -%}
+      {%- assign background = 'linear-gradient(135deg, #d4af37, #ffd700, #b8860b)' -%}
+      {%- assign text = '#2c1810' -%}
+      {%- assign button = '#8b4513' -%}
+      {%- assign font = "'Playfair Display', serif" -%}
+    {%- when 'forest-green' -%}
+      {%- assign background = 'linear-gradient(to right, #134e5e, #71b280)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#2d5a27' -%}
+      {%- assign font = "'Ubuntu', sans-serif" -%}
+    {%- when 'rose-gold' -%}
+      {%- assign background = 'linear-gradient(45deg, #f093fb 0%, #f5576c 100%)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#e91e63' -%}
+      {%- assign font = "'Dancing Script', cursive" -%}
+    {%- when 'midnight-blue' -%}
+      {%- assign background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)' -%}
+      {%- assign text = '#ffffff' -%}
+      {%- assign button = '#4a90e2' -%}
+      {%- assign font = "'Roboto Slab', serif" -%}
+    {%- else -%}
+      {%- assign background = block.settings.background_color -%}
+      {%- assign text = block.settings.text_color -%}
+      {%- assign button = block.settings.button_color -%}
+      {%- assign font = block.settings.font_family -%}
+  {%- endcase -%}
+{%- endif -%}
+
+{%- assign bar_style_class = 'bar-style-' | append: block.settings.bar_style -%}
+{%- assign bar_type_class = 'bar-type-' | append: bar_type -%}
+
+<div
+  id="announcement-bar-timer-{{ block.id }}"
+  class="announcement-bar {{ bar_style_class }} {{ bar_type_class }} bar-border-{{ block.settings.bar_border_style }}"
+  style="
+    padding: 18px 28px;
+    border-radius: 10px;
+    font-family: {{ font }};
+    color: {{ text }};
+    background: {{ background }};
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    margin: 16px 0;
+    {% if bar_type == 'marquee' %}
+      background-size: 200% 100%;
+      animation: marquee-bg 10s linear infinite;
+    {% endif %}
+  "
+>
+  {% if bar_type == 'marquee' %}
+    <div class="marquee-container" style="overflow: hidden; white-space: nowrap;">
+      <div class="marquee-content" style="display: inline-block; animation: marquee-scroll {{ block.settings.marquee_speed | default: 20 }}s linear infinite;">
+        <span style="font-weight: 600; font-size: 20px; margin-right: 50px;">{{ block.settings.message }}</span>
+        <span
+          id="countdown-{{ block.id }}"
+          style="font-family: monospace; font-weight: bold; font-size: 20px; margin-right: 50px;"
+        ></span>
+        <a
+          href="{{ block.settings.button_link }}"
+          class="announcement-button button-border-{{ block.settings.button_border_style }}"
+          style="
+            text-decoration: none;
+            background: {{ button }};
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 100px;
+            position: relative;
+            z-index: 2;
+          "
+        >
+          {{ block.settings.button_text }}
+        </a>
+        <!-- Duplicate content for seamless loop -->
+        <span style="font-weight: 600; font-size: 20px; margin-right: 50px;">{{ block.settings.message }}</span>
+        <span
+          id="countdown-duplicate-{{ block.id }}"
+          style="font-family: monospace; font-weight: bold; font-size: 20px; margin-right: 50px;"
+        ></span>
+        <a
+          href="{{ block.settings.button_link }}"
+          class="announcement-button button-border-{{ block.settings.button_border_style }}"
+          style="
+            text-decoration: none;
+            background: {{ button }};
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 100px;
+            position: relative;
+            z-index: 2;
+          "
+        >
+          {{ block.settings.button_text }}
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div
+      class="announcement-content"
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;"
+    >
+      <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <span style="font-weight: 600; font-size: 20px;">{{ block.settings.message }}</span>
+        <span
+          id="countdown-{{ block.id }}"
+          style="font-family: monospace; font-weight: bold; font-size: 20px;"
+        ></span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <a
+          href="{{ block.settings.button_link }}"
+          class="announcement-button button-border-{{ block.settings.button_border_style }}"
+          style="
+            text-decoration: none;
+            background: {{ button }};
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            position: relative;
+            z-index: 2;
+          "
+        >
+          {{ block.settings.button_text }}
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  /* Marquee animations */
+  @keyframes marquee-scroll {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes marquee-bg {
+    0% {
+      background-position: 0% 0%;
+    }
+    100% {
+      background-position: 200% 0%;
+    }
+  }
+
+  /* Marquee specific styles */
+  .bar-type-marquee {
+    overflow: hidden;
+  }
+
+  .bar-type-marquee .marquee-container {
+    width: 100%;
+  }
+
+  .bar-type-marquee .marquee-content {
+    white-space: nowrap;
+  }
+
+  /* Bold style: enhanced text styling */
+  .bar-style-bold {
+    font-weight: 800 !important;
+    font-size: 18px !important;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* Striped background overlay - only affects the main content area */
+  .bar-style-striped {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-style-striped::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.1) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Ensure content stays above stripes */
+  .announcement-bar .announcement-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Ensure button and close button stay above stripes */
+  .announcement-bar .announcement-button,
+  .announcement-bar .close-button {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Pulsing animation style */
+  .bar-style-pulse {
+    animation: pulse-glow 2s ease-in-out infinite alternate !important;
+  }
+
+  .shopify-section--apps .announcement-bar,
+.shopify-section--apps .shopify-app-block {
+  margin-left: calc(-50vw + 50%) !important;
+  margin-right: calc(-50vw + 50%) !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+}
+
+.shopify-section .shopify-section-group-header-group .section {
+  padding: 0 !important;
+}
+
+  @keyframes pulse-glow {
+    from {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      transform: scale(1);
+    }
+    to {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), 0 0 15px rgba(255, 255, 255, 0.1);
+      transform: scale(1.01);
+    }
+  }
+
+  /* Sliding border style */
+  .bar-style-border-slide {
+    position: relative;
+    border: 2px solid transparent !important;
+    background-clip: padding-box;
+  }
+
+  .bar-style-border-slide::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: inherit;
+    background: linear-gradient(45deg, #ff0080, #00ff88, #4facfe, #ff0080);
+    background-size: 300% 300%;
+    z-index: -1;
+    animation: border-slide 3s ease infinite;
+  }
+
+  @keyframes border-slide {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Bar Border Styles */
+  .bar-border-solid {
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  }
+
+  .bar-border-dashed {
+    border: 2px dashed rgba(255, 255, 255, 0.5) !important;
+  }
+
+  .bar-border-dotted {
+    border: 2px dotted rgba(255, 255, 255, 0.5) !important;
+  }
+
+  .bar-border-double {
+    border: 4px double rgba(255, 255, 255, 0.4) !important;
+  }
+
+  .bar-border-gradient {
+    position: relative;
+    border: 2px solid transparent !important;
+    background-clip: padding-box;
+  }
+
+  .bar-border-gradient::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: inherit;
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+    z-index: -1;
+  }
+
+  .bar-border-neon {
+    border: 2px solid #00ff88 !important;
+    box-shadow: 0 0 10px #00ff88, inset 0 0 10px rgba(0, 255, 136, 0.1) !important;
+  }
+
+  .bar-border-shadow {
+    border: 1px solid rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Button Border Styles */
+  .button-border-solid {
+    border: 2px solid rgba(255, 255, 255, 0.8) !important;
+  }
+
+  .button-border-dashed {
+    border: 2px dashed rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .button-border-dotted {
+    border: 2px dotted rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .button-border-double {
+    border: 3px double rgba(255, 255, 255, 0.8) !important;
+  }
+
+  .button-border-gradient {
+    position: relative;
+    border: 2px solid transparent !important;
+    background-clip: padding-box;
+  }
+
+  .button-border-gradient::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: inherit;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4, #a8edea, #fed6e3);
+    z-index: -1;
+  }
+
+  .button-border-neon {
+    border: 2px solid #ff0080 !important;
+    box-shadow: 0 0 8px #ff0080 !important;
+  }
+
+  .button-border-glow {
+    border: 2px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3) !important;
+  }
+
+  .button-border-inset {
+    border: 2px inset rgba(255, 255, 255, 0.7) !important;
+  }
+
+  .button-border-outset {
+    border: 2px outset rgba(255, 255, 255, 0.7) !important;
+  }
+
+  /* Marquee-specific enhancements */
+  .bar-type-marquee.bar-style-pulse {
+    animation: pulse-glow 2s ease-in-out infinite alternate, marquee-bg 10s linear infinite !important;
+  }
+
+  .bar-type-marquee.bar-style-striped::before {
+    animation: marquee-bg 8s linear infinite;
+  }
+
+  .announcement-bar {
+  margin-left: calc(-50vw + 50%) !important;
+  margin-right: calc(-50vw + 50%) !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+}
+
+  /* Responsive marquee adjustments */
+  @media (max-width: 768px) {
+    .bar-type-marquee .marquee-content {
+      font-size: 16px !important;
+    }
+    
+    .bar-type-marquee .announcement-button {
+      padding: 8px 16px !important;
+      font-size: 14px !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const countdownEl = document.getElementById('countdown-{{ block.id }}');
+    const countdownDuplicateEl = document.getElementById('countdown-duplicate-{{ block.id }}');
+    const endTime = new Date('{{ block.settings.end_time }}').getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = endTime - now;
+
+      let timeString;
+      if (diff <= 0) {
+        timeString = '00 : 00 : 00 : 00';
+      } else {
+        const days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+        const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+        const mins = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+        const secs = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        timeString = `${days} : ${hours} : ${mins} : ${secs}`;
+      }
+
+      if (countdownEl) countdownEl.innerText = timeString;
+      if (countdownDuplicateEl) countdownDuplicateEl.innerText = timeString;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  })();
+</script>
+
+{% schema %}
+  {
+    "name": "Announcement Bar Timer",
+    "target": "section",
+    "settings": [
+      {
+        "type": "text",
+        "id": "message",
+        "label": "Message",
+        "default": "Sale ends in:"
+      },
+      {
+        "type": "text",
+        "id": "button_text",
+        "label": "Button Text",
+        "default": "Shop now!"
+      },
+      {
+        "type": "url",
+        "id": "button_link",
+        "label": "Button Link"
+      },
+      {
+        "type": "text",
+        "id": "end_time",
+        "label": "Countdown End Time (e.g. 2025-06-01T23:59:00)",
+        "default": "2025-06-01T23:59:00"
+      },
+      {
+        "type": "select",
+        "id": "bar_type",
+        "label": "Bar Type",
+        "default": "static",
+        "options": [
+          { "value": "static", "label": "Static Bar" },
+          { "value": "marquee", "label": "Marquee Scrolling" }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "marquee_speed",
+        "label": "Marquee Speed (seconds)",
+        "min": 5,
+        "max": 50,
+        "step": 5,
+        "default": 20,
+        "info": "Lower values = faster scrolling (only applies to marquee type)"
+      },
+      {
+        "type": "select",
+        "id": "marquee_theme",
+        "label": "Marquee Theme",
+        "default": "galaxy-drift",
+        "options": [
+          { "value": "neon-runner", "label": "Neon Runner" },
+          { "value": "fire-scroll", "label": "Fire Scroll" },
+          { "value": "galaxy-drift", "label": "Galaxy Drift" },
+          { "value": "retro-wave", "label": "Retro Wave" },
+          { "value": "ocean-wave", "label": "Ocean Wave" },
+          { "value": "sunset-flow", "label": "Sunset Flow" },
+          { "value": "cyber-pulse", "label": "Cyber Pulse" },
+          { "value": "emerald-stream", "label": "Emerald Stream" }
+        ],
+        "info": "These themes only apply when Bar Type is set to 'Marquee Scrolling'"
+      },
+      {
+        "type": "select",
+        "id": "bar_border_style",
+        "label": "Bar Border Style",
+        "default": "none",
+        "options": [
+          { "value": "none", "label": "No Border" },
+          { "value": "solid", "label": "Solid" },
+          { "value": "dashed", "label": "Dashed" },
+          { "value": "dotted", "label": "Dotted" },
+          { "value": "double", "label": "Double" },
+          { "value": "gradient", "label": "Gradient" },
+          { "value": "neon", "label": "Neon Glow" },
+          { "value": "shadow", "label": "Shadow" }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "button_border_style",
+        "label": "Button Border Style",
+        "default": "none",
+        "options": [
+          { "value": "none", "label": "No Border" },
+          { "value": "solid", "label": "Solid" },
+          { "value": "dashed", "label": "Dashed" },
+          { "value": "dotted", "label": "Dotted" },
+          { "value": "double", "label": "Double" },
+          { "value": "gradient", "label": "Gradient" },
+          { "value": "neon", "label": "Neon" },
+          { "value": "glow", "label": "Glow" },
+          { "value": "inset", "label": "Inset" },
+          { "value": "outset", "label": "Outset" }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "bar_style",
+        "label": "Bar Style",
+        "default": "classic",
+        "options": [
+          { "value": "classic", "label": "Classic" },
+          { "value": "bold", "label": "Bold" },
+          { "value": "striped", "label": "Striped" },
+          { "value": "pulse", "label": "Pulsing Glow" },
+          { "value": "border-slide", "label": "Animated Border" }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "visual_theme",
+        "label": "Static Bar Theme",
+        "default": "default",
+        "options": [
+          { "value": "default", "label": "Default" },
+          { "value": "purple-glow", "label": "Purple Glow" },
+          { "value": "pastel-gradient", "label": "Pastel Gradient" },
+          { "value": "minimal-light", "label": "Minimal Light" },
+          { "value": "minty-fresh", "label": "Minty Fresh" },
+          { "value": "urgent-dark", "label": "Urgent Dark" },
+          { "value": "ocean-blue", "label": "Ocean Blue" },
+          { "value": "sunset-orange", "label": "Sunset Orange" },
+          { "value": "neon-cyber", "label": "Neon Cyber" },
+          { "value": "golden-luxury", "label": "Golden Luxury" },
+          { "value": "forest-green", "label": "Forest Green" },
+          { "value": "rose-gold", "label": "Rose Gold" },
+          { "value": "midnight-blue", "label": "Midnight Blue" }
+        ],
+        "info": "These themes only apply when Bar Type is set to 'Static Bar'"
+      },
+      {
+        "type": "select",
+        "id": "font_family",
+        "label": "Font Family",
+        "default": "inherit",
+        "options": [
+          { "value": "inherit", "label": "Theme Default" },
+          { "value": "Helvetica, Arial, sans-serif", "label": "Helvetica / Arial" },
+          { "value": "Georgia, serif", "label": "Georgia" },
+          { "value": "'Courier New', monospace", "label": "Courier New" },
+          { "value": "Verdana, Geneva, sans-serif", "label": "Verdana" },
+          { "value": "'Trebuchet MS', sans-serif", "label": "Trebuchet MS" },
+          { "value": "'Lucida Sans Unicode', sans-serif", "label": "Lucida Sans" },
+          { "value": "Impact, 'Franklin Gothic Bold', sans-serif", "label": "Impact" },
+          { "value": "'Arial Black', sans-serif", "label": "Arial Black" },
+          { "value": "'Comic Sans MS', cursive", "label": "Comic Sans MS" },
+          { "value": "'Times New Roman', serif", "label": "Times New Roman" },
+          { "value": "'Palatino Linotype', serif", "label": "Palatino" },
+          { "value": "'Brush Script MT', cursive", "label": "Brush Script" },
+          { "value": "'Bebas Neue', Impact, sans-serif", "label": "Bebas Neue" },
+          { "value": "'Oswald', Impact, sans-serif", "label": "Oswald" },
+          { "value": "'Anton', Impact, sans-serif", "label": "Anton" },
+          { "value": "'Roboto Condensed', sans-serif", "label": "Roboto Condensed" },
+          { "value": "'Poppins', sans-serif", "label": "Poppins" },
+          { "value": "'Ubuntu', sans-serif", "label": "Ubuntu" },
+          { "value": "'Roboto', sans-serif", "label": "Roboto" },
+          { "value": "'Orbitron', monospace", "label": "Orbitron" },
+          { "value": "'Roboto Mono', monospace", "label": "Roboto Mono" },
+          { "value": "'Dancing Script', cursive", "label": "Dancing Script" },
+          { "value": "'Playfair Display', serif", "label": "Playfair Display" },
+          { "value": "'Roboto Slab', serif", "label": "Roboto Slab" }
+        ],
+        "info": "Only applies when using 'Default' static theme"
+      },
+      {
+        "type": "color",
+        "id": "background_color",
+        "label": "Background Color",
+        "default": "#1E1E1E",
+        "info": "Only applies when using 'Default' static theme"
+      },
+      {
+        "type": "color",
+        "id": "button_color",
+        "label": "Button Color",
+        "default": "#FF3366",
+        "info": "Only applies when using 'Default' static theme"
+      },
+      {
+        "type": "color",
+        "id": "text_color",
+        "label": "Text Color",
+        "default": "#FFFFFF",
+        "info": "Only applies when using 'Default' static theme"
+      }
+    ]
+  }
+  {% endschema %}

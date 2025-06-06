@@ -1,0 +1,46 @@
+query ProductBundling($productId: ID!) {
+  product(id: $productId) {
+    id
+    title
+    handle
+    featuredImage {
+      url
+    }
+    variants(first: 1) {
+      edges {
+        node {
+          id
+          price
+        }
+      }
+    }
+    collections(first: 5) {
+      edges {
+        node {
+          id
+          title
+          products(first: 3) {
+            edges {
+              node {
+                id
+                title
+                handle
+                featuredImage {
+                  url
+                }
+                variants(first: 1) {
+                  edges {
+                    node {
+                      id
+                      price
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

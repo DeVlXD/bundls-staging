@@ -1,0 +1,506 @@
+{%- assign theme = block.settings.visual_theme -%}
+
+{%- case theme -%}
+  {%- when "modern-gradient" -%}
+    {%- assign background = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" -%}
+    {%- assign text = "#ffffff" -%}
+    {%- assign accent = "#4facfe" -%}
+  {%- when "corporate-blue" -%}
+    {%- assign background = "linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)" -%}
+    {%- assign text = "#ffffff" -%}
+    {%- assign accent = "#60a5fa" -%}
+  {%- when "professional-dark" -%}
+    {%- assign background = "linear-gradient(135deg, #1f2937 0%, #374151 100%)" -%}
+    {%- assign text = "#f9fafb" -%}
+    {%- assign accent = "#10b981" -%}
+  {%- when "premium-gold" -%}
+    {%- assign background = "linear-gradient(135deg, #92400e 0%, #d97706 100%)" -%}
+    {%- assign text = "#fef3c7" -%}
+    {%- assign accent = "#fbbf24" -%}
+  {%- when "tech-mint" -%}
+    {%- assign background = "linear-gradient(135deg, #065f46 0%, #10b981 100%)" -%}
+    {%- assign text = "#ecfdf5" -%}
+    {%- assign accent = "#34d399" -%}
+  {%- when "elegant-purple" -%}
+    {%- assign background = "linear-gradient(135deg, #581c87 0%, #8b5cf6 100%)" -%}
+    {%- assign text = "#f3e8ff" -%}
+    {%- assign accent = "#a78bfa" -%}
+  {%- when "minimal-white" -%}
+    {%- assign background = "#ffffff" -%}
+    {%- assign text = "#1f2937" -%}
+    {%- assign accent = "#3b82f6" -%}
+  {%- when "sunset-orange" -%}
+    {%- assign background = "linear-gradient(135deg, #ea580c 0%, #fb923c 100%)" -%}
+    {%- assign text = "#fff7ed" -%}
+    {%- assign accent = "#fed7aa" -%}
+  {%- when "deep-ocean" -%}
+    {%- assign background = "linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%)" -%}
+    {%- assign text = "#e0f2fe" -%}
+    {%- assign accent = "#38bdf8" -%}
+  {%- when "forest-green" -%}
+    {%- assign background = "linear-gradient(135deg, #14532d 0%, #22c55e 100%)" -%}
+    {%- assign text = "#f0fdf4" -%}
+    {%- assign accent = "#4ade80" -%}
+  {%- when "rose-elegant" -%}
+    {%- assign background = "linear-gradient(135deg, #9f1239 0%, #e11d48 100%)" -%}
+    {%- assign text = "#fff1f2" -%}
+    {%- assign accent = "#fb7185" -%}
+  {%- when "slate-modern" -%}
+    {%- assign background = "linear-gradient(135deg, #0f172a 0%, #334155 100%)" -%}
+    {%- assign text = "#f1f5f9" -%}
+    {%- assign accent = "#06b6d4" -%}
+  {%- else -%}
+    {%- assign background = block.settings.background_color -%}
+    {%- assign text = block.settings.text_color -%}
+    {%- assign accent = block.settings.accent_color -%}
+{%- endcase -%}
+
+{%- assign block_style_class = "block-style-" | append: block.settings.block_style -%}
+{%- assign size_class = "size-" | append: block.settings.size -%}
+
+<div
+  id="timer-ticker-{{ block.id }}"
+  class="timer-ticker-block {{ block_style_class }} {{ size_class }} border-{{ block.settings.border_style }}"
+  style="
+    background: {{ background }};
+    color: {{ text }};
+    border-radius: {{ block.settings.border_radius }}px;
+    font-family: {{ block.settings.font_family }};
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    text-align: center;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 5%;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+  "
+>
+  {%- if theme != "minimal-white" -%}
+    <div class="gradient-overlay" style="
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.1) 100%);
+      pointer-events: none;
+    "></div>
+  {%- endif -%}
+  
+  <div class="ticker-header" style="padding: 24px 24px 12px; position: relative; z-index: 2;">
+    <h3 style="margin: 0; font-weight: 700; font-size: 30px; opacity: 0.95; color: {{ block.settings.title_color | default: text }}; letter-spacing: -0.025em;">
+      {{ block.settings.title }}
+    </h3>
+    {%- if block.settings.subtitle != blank -%}
+      <p style="margin: 8px 0 0; font-size: 18px; opacity: 0.8; font-weight: 500; color: {{ block.settings.subtitle_color | default: text }}; letter-spacing: 0.025em;">
+        {{ block.settings.subtitle }}
+      </p>
+    {%- endif -%}
+  </div>
+
+  <div class="countdown-display" style="padding: 12px 24px 24px; position: relative; z-index: 2;">
+    <div 
+      id="countdown-ticker-{{ block.id }}"
+      class="countdown-numbers"
+      style="
+        font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+        font-weight: 700;
+        color: {{ accent }};
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        white-space: nowrap;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        letter-spacing: -0.05em;
+      "
+    ></div>
+    <div class="countdown-labels" style="font-size: 11px; opacity: 0.7; margin-top: 8px; display: flex; justify-content: space-between; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;">
+      <span>Days</span><span>Hours</span><span>Minutes</span><span>Seconds</span>
+    </div>
+  </div>
+
+  {%- if block.settings.show_button and block.settings.button_text != blank -%}
+    <div style="padding: 0 24px 24px; position: relative; z-index: 2;">
+      <a
+        href="{{ block.settings.button_link }}"
+        class="ticker-button"
+        style="
+          display: inline-block;
+          text-decoration: none;
+          background: {{ accent }};
+          color: {%- if theme == 'minimal-white' -%}#ffffff{%- else -%}{{ text }}{%- endif -%};
+          padding: 12px 24px;
+          border-radius: 8px;
+          font-weight: 600;
+          font-size: 14px;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+          letter-spacing: 0.025em;
+          text-transform: uppercase;
+        "
+        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.25)';"
+        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)';"
+      >
+        {{ block.settings.button_text }}
+      </a>
+    </div>
+  {%- endif -%}
+</div>
+
+<style>
+  .timer-ticker-block {
+    font-weight: 600 !important;
+    backdrop-filter: blur(20px);
+  }
+
+  /* Size variations */
+  .timer-ticker-block.size-small {
+    max-width: 320px !important;
+  }
+  .timer-ticker-block.size-small .ticker-header h3 {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+  }
+  .timer-ticker-block.size-small .countdown-numbers {
+    font-size: 28px !important;
+    font-weight: 700 !important;
+  }
+  .timer-ticker-block.size-small .countdown-labels {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+  }
+
+  .timer-ticker-block.size-medium {
+    max-width: 400px !important;
+  }
+  .timer-ticker-block.size-medium .ticker-header h3 {
+    font-weight: 700 !important;
+  }
+  .timer-ticker-block.size-medium .countdown-numbers {
+    font-size: 36px !important;
+    font-weight: 700 !important;
+  }
+  .timer-ticker-block.size-medium .countdown-labels {
+    font-weight: 600 !important;
+  }
+
+  .timer-ticker-block.size-large {
+    max-width: 480px !important;
+  }
+  .timer-ticker-block.size-large .ticker-header h3 {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+  }
+  .timer-ticker-block.size-large .countdown-numbers {
+    font-size: 44px !important;
+    font-weight: 700 !important;
+  }
+  .timer-ticker-block.size-large .countdown-labels {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Block style variations */
+  .block-style-card {
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.1) !important;
+    transform: translateY(0);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .block-style-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2), 0 8px 24px rgba(0,0,0,0.15) !important;
+  }
+
+  .block-style-flat {
+    box-shadow: none !important;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .block-style-glow {
+    animation: professional-glow 4s ease-in-out infinite alternate;
+  }
+  @keyframes professional-glow {
+    from { 
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+    to { 
+      box-shadow: 0 12px 48px rgba(0,0,0,0.18), 0 0 24px {{ block.settings.shadow_color | default: 'rgba(59, 130, 246, 0.3)' }};
+    }
+  }
+
+  .block-style-pulse .countdown-numbers {
+    animation: smooth-pulse 2s ease-in-out infinite;
+  }
+  @keyframes smooth-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.02); opacity: 0.9; }
+  }
+
+  .block-style-minimal {
+    background: rgba(255,255,255,0.08) !important;
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08) !important;
+  }
+
+  /* Border styles */
+  .border-solid { border: 2px solid {{ block.settings.border_color | default: 'rgba(255,255,255,0.2)' }} !important; }
+  .border-dashed { border: 2px dashed {{ block.settings.border_color | default: 'rgba(255,255,255,0.25)' }} !important; }
+  .border-dotted { border: 2px dotted {{ block.settings.border_color | default: 'rgba(255,255,255,0.25)' }} !important; }
+  
+  .border-gradient {
+    position: relative;
+  }
+  .border-gradient::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    border-radius: inherit;
+    background: linear-gradient(45deg, 
+      {{ block.settings.border_color_1 | default: '#3b82f6' }}, 
+      {{ block.settings.border_color_2 | default: '#8b5cf6' }}, 
+      {{ block.settings.border_color_3 | default: '#06b6d4' }}, 
+      {{ block.settings.border_color_4 | default: '#10b981' }}
+    );
+    z-index: -1;
+    padding: 2px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: source-out;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: subtract;
+  }
+
+  .border-neon {
+    border: 2px solid {{ block.settings.border_color | default: 'currentColor' }} !important;
+    box-shadow: 0 0 20px {{ block.settings.shadow_color | default: 'rgba(59, 130, 246, 0.4)' }}, 
+                inset 0 0 20px {{ block.settings.shadow_color | default: 'rgba(59, 130, 246, 0.1)' }} !important;
+  }
+
+  /* Responsive design */
+  @media (max-width: 480px) {
+    .timer-ticker-block {
+      max-width: 95% !important;
+      margin: 0 auto;
+    }
+    .timer-ticker-block.size-small .countdown-numbers { font-size: 24px !important; }
+    .timer-ticker-block.size-medium .countdown-numbers { font-size: 32px !important; }
+    .timer-ticker-block.size-large .countdown-numbers { font-size: 36px !important; }
+    
+    .countdown-labels {
+      font-size: 9px !important;
+      font-weight: 600 !important;
+    }
+    
+    .ticker-header {
+      padding: 20px 20px 8px !important;
+    }
+    
+    .countdown-display {
+      padding: 8px 20px 20px !important;
+    }
+  }
+
+  @media (max-width: 320px) {
+    .timer-ticker-block.size-small .countdown-numbers { font-size: 20px !important; }
+    .timer-ticker-block.size-medium .countdown-numbers { font-size: 28px !important; }
+    .timer-ticker-block.size-large .countdown-numbers { font-size: 32px !important; }
+  }
+</style>
+
+<script>
+  (() => {
+    const countdownEl = document.getElementById("countdown-ticker-{{ block.id }}");
+    const endTime = new Date("{{ block.settings.end_time }}").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = endTime - now;
+
+      if (diff <= 0) {
+        countdownEl.innerHTML = '<span>00</span><span style="opacity:0.5; margin:0 8px;">:</span><span>00</span><span style="opacity:0.5; margin:0 8px;">:</span><span>00</span><span style="opacity:0.5; margin:0 8px;">:</span><span>00</span>';
+        countdownEl.style.opacity = "0.6";
+        return;
+      }
+
+      const days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+      const mins = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+      const secs = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+
+      countdownEl.innerHTML = `<span>${days}</span><span style="opacity:0.6; margin:0 8px;">:</span><span>${hours}</span><span style="opacity:0.6; margin:0 8px;">:</span><span>${mins}</span><span style="opacity:0.6; margin:0 8px;">:</span><span>${secs}</span>`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Timer Ticker Block",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Limited Time Offer"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "info": "Custom color for the main title text"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Don't miss out!"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "info": "Custom color for the subtitle text"
+    },
+    {
+      "type": "text",
+      "id": "end_time",
+      "label": "Countdown End Time (e.g. 2025-06-01T23:59:00)",
+      "default": "2025-06-01T23:59:00"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Block Size",
+      "default": "medium",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "block_style",
+      "label": "Block Style",
+      "default": "card",
+      "options": [
+        { "value": "card", "label": "Modern Card" },
+        { "value": "flat", "label": "Flat Minimal" },
+        { "value": "glow", "label": "Subtle Glow" },
+        { "value": "pulse", "label": "Gentle Pulse" },
+        { "value": "minimal", "label": "Glass Effect" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "Border Style",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "No Border" },
+        { "value": "solid", "label": "Solid" },
+        { "value": "dashed", "label": "Dashed" },
+        { "value": "dotted", "label": "Dotted" },
+        { "value": "gradient", "label": "Gradient" },
+        { "value": "neon", "label": "Subtle Glow" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "info": "Color for solid, dashed, dotted, and glow border styles",
+      "default": "rgba(255,255,255,0.2)"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border Radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "select",
+      "id": "visual_theme",
+      "label": "Visual Theme",
+      "default": "modern-gradient",
+      "options": [
+        { "value": "default", "label": "Custom Colors" },
+        { "value": "modern-gradient", "label": "Modern Gradient" },
+        { "value": "corporate-blue", "label": "Corporate Blue" },
+        { "value": "professional-dark", "label": "Professional Dark" },
+        { "value": "premium-gold", "label": "Premium Gold" },
+        { "value": "tech-mint", "label": "Tech Mint" },
+        { "value": "elegant-purple", "label": "Elegant Purple" },
+        { "value": "minimal-white", "label": "Minimal White" },
+        { "value": "sunset-orange", "label": "Sunset Orange" },
+        { "value": "deep-ocean", "label": "Deep Ocean" },
+        { "value": "forest-green", "label": "Forest Green" },
+        { "value": "rose-elegant", "label": "Rose Elegant" },
+        { "value": "slate-modern", "label": "Slate Modern" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font Family",
+      "default": "system-ui, -apple-system, sans-serif",
+      "options": [
+        { "value": "system-ui, -apple-system, sans-serif", "label": "System UI" },
+        { "value": "Inter, system-ui, sans-serif", "label": "Inter" },
+        { "value": "Helvetica Neue, Helvetica, Arial, sans-serif", "label": "Helvetica" },
+        { "value": "Roboto, system-ui, sans-serif", "label": "Roboto" },
+        { "value": "Open Sans, system-ui, sans-serif", "label": "Open Sans" },
+        { "value": "Poppins, system-ui, sans-serif", "label": "Poppins" },
+        { "value": "Montserrat, system-ui, sans-serif", "label": "Montserrat" },
+        { "value": "inherit", "label": "Theme Default" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color (Custom Theme)",
+      "default": "#667eea"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color (Custom Theme)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Custom Theme)",
+      "default": "#4facfe"
+    },
+    {
+      "type": "color",
+      "id": "shadow_color",
+      "label": "Shadow/Glow Color",
+      "info": "Used for glow effects and shadows",
+      "default": "rgba(59, 130, 246, 0.3)"
+    }
+  ]
+}
+{% endschema %}
