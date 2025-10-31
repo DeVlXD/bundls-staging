@@ -9,7 +9,8 @@ import {
   DatePicker,
   Popover,
   Button,
-  Box,
+  Badge,
+  Divider,
 } from "@shopify/polaris";
 import {
   BarChart,
@@ -25,78 +26,65 @@ import {
   Legend,
   LineChart,
   Line,
+  Area,
+  AreaChart,
 } from "recharts";
-import { useState, useCallback, useEffect } from "react";
-import { useLoaderData } from "@remix-run/react";
-import { json } from "@remix-run/node";
-import prisma from "../db.server";
+import { useState, useCallback } from "react";
 
-const COLORS = ["#5c6ac4", "#66d9e8", "#f78da7", "#ffb347", "#47B881", "#9C6ADE", "#E0E4F8"];
-
-export const loader = async () => {
-  try {
-    const analytics = await prisma.discountAnalytics.findMany({
-      orderBy: { appliedAt: "desc" },
-      take: 100,
-    });
-
-    // This would be in a real application - simulating for example purposes
-    const countries = [
-      { name: "United States", value: 45 },
-      { name: "Canada", value: 25 },
-      { name: "United Kingdom", value: 15 },
-      { name: "Australia", value: 8 },
-      { name: "Germany", value: 7 }
-    ];
-
-    return json({ analytics, countries });
-  } catch (error) {
-    console.error("Error fetching analytics:", error);
-    return json({ analytics: [], countries: [] });
-  }
+// Modern color palette
+const COLORS = {
+  primary: "#2563eb",     // Blue
+  secondary: "#06b6d4",   // Cyan
+  accent: "#8b5cf6",      // Purple
+  success: "#10b981",     // Green
+  warning: "#f59e0b",     // Amber
+  danger: "#ef4444",      // Red
+  neutral: "#6b7280",     // Gray
+  light: "#f8fafc",       // Light gray
 };
 
-export default function AnalyticsPage() {
-  const { analytics, countries } = useLoaderData();
+const CHART_COLORS = [
+  COLORS.primary,
+  COLORS.secondary,
+  COLORS.accent,
+  COLORS.success,
+  COLORS.warning,
+  COLORS.danger,
+];
+
+// Mock data for demonstration
+const mockAnalytics = [
+  { appliedAt: "2025-06-15", discountType: "volume", discountAmount: 25.50, cartValue: 150, cartSize: 3, conversionRate: 8.5, deviceType: "desktop", shopId: "shop1", discountId: "VOL001", productIds: "1,2,3", purchasedProductIds: "1,2" },
+  { appliedAt: "2025-06-14", discountType: "bogo", discountAmount: 45.00, cartValue: 200, cartSize: 4, conversionRate: 12.3, deviceType: "mobile", shopId: "shop1", discountId: "BOGO001", productIds: "2,3,4", purchasedProductIds: "2,3" },
+  { appliedAt: "2025-06-13", discountType: "volume", discountAmount: 35.75, cartValue: 175, cartSize: 2, conversionRate: 9.8, deviceType: "desktop", shopId: "shop2", discountId: "VOL002", productIds: "1,3,5", purchasedProductIds: "1,3" },
+  { appliedAt: "2025-06-12", discountType: "bogo", discountAmount: 55.25, cartValue: 250, cartSize: 5, conversionRate: 15.2, deviceType: "tablet", shopId: "shop1", discountId: "BOGO001", productIds: "3,4,5", purchasedProductIds: "3,4" },
+];
+
+const mockCountries = [
+  { name: "United States", value: 45 },
+  { name: "Canada", value: 25 },
+  { name: "United Kingdom", value: 15 },
+  { name: "Australia", value: 8 },
+  { name: "Germany", value: 7 }
+];
+
+const errorLogsData = [
+  { date: '2025-06-15', error: 'Invalid customer', count: 12 },
+  { date: '2025-06-14', error: 'Invalid customer', count: 8 },
+  { date: '2025-06-13', error: 'Invalid customer', count: 6 },
+  { date: '2025-06-15', error: 'Product not eligible', count: 23 },
+  { date: '2025-06-14', error: 'Product not eligible', count: 19 },
+  { date: '2025-06-13', error: 'Product not eligible', count: 21 },
+  { date: '2025-06-15', error: 'Discount expired', count: 5 },
+  { date: '2025-06-14', error: 'Discount expired', count: 8 },
+  { date: '2025-06-13', error: 'Discount expired', count: 14 },
+];
+
+export default function ModernAnalyticsDashboard() {
+  const analytics = mockAnalytics;
+  const countries = mockCountries;
   
-  // Mock error logs data (in a real app, this would come from the API)
-  const errorLogsData = [
-    { date: '2025-05-01', error: 'Invalid customer', count: 12 },
-    { date: '2025-05-02', error: 'Invalid customer', count: 8 },
-    { date: '2025-05-03', error: 'Invalid customer', count: 6 },
-    { date: '2025-05-04', error: 'Invalid customer', count: 4 },
-    { date: '2025-05-05', error: 'Invalid customer', count: 7 },
-    { date: '2025-05-01', error: 'Product not eligible', count: 23 },
-    { date: '2025-05-02', error: 'Product not eligible', count: 19 },
-    { date: '2025-05-03', error: 'Product not eligible', count: 21 },
-    { date: '2025-05-04', error: 'Product not eligible', count: 15 },
-    { date: '2025-05-05', error: 'Product not eligible', count: 17 },
-    { date: '2025-05-01', error: 'Discount expired', count: 5 },
-    { date: '2025-05-02', error: 'Discount expired', count: 8 },
-    { date: '2025-05-03', error: 'Discount expired', count: 14 },
-    { date: '2025-05-04', error: 'Discount expired', count: 6 },
-    { date: '2025-05-05', error: 'Discount expired', count: 3 },
-    { date: '2025-05-01', error: 'Quota reached', count: 2 },
-    { date: '2025-05-02', error: 'Quota reached', count: 7 },
-    { date: '2025-05-03', error: 'Quota reached', count: 12 },
-    { date: '2025-05-04', error: 'Quota reached', count: 20 },
-    { date: '2025-05-05', error: 'Quota reached', count: 16 },
-  ];
-  
-  // Group and transform error logs for the chart
-  const processedErrorLogs = errorLogsData.reduce((acc, { date, error, count }) => {
-    const existingDate = acc.find(item => item.date === date);
-    if (existingDate) {
-      existingDate[error] = count;
-    } else {
-      const newEntry = { date };
-      newEntry[error] = count;
-      acc.push(newEntry);
-    }
-    return acc;
-  }, []);
-  
-  // Filter state
+  // State
   const [discountType, setDiscountType] = useState("all");
   const [dateRange, setDateRange] = useState("last30");
   const [datePickerActive, setDatePickerActive] = useState(false);
@@ -105,41 +93,19 @@ export default function AnalyticsPage() {
     end: new Date(),
   });
   
-  const toggleDatePicker = useCallback(
-    () => setDatePickerActive((active) => !active),
-    []
-  );
-  
-  const handleDiscountTypeChange = useCallback(
-    (value) => setDiscountType(value),
-    []
-  );
-
-  const handleDateRangeChange = useCallback(
-    (value) => {
-      setDateRange(value);
-      if (value === "custom") {
-        setDatePickerActive(true);
-      }
-    },
-    []
-  );
-  
-  const handleDatePickerChange = useCallback(
-    ({ start, end }) => {
-      setCustomRange({ start, end });
-    },
-    []
-  );
-
-  const applyCustomDate = useCallback(() => {
-    setDatePickerActive(false);
+  // Handlers
+  const toggleDatePicker = useCallback(() => setDatePickerActive((active) => !active), []);
+  const handleDiscountTypeChange = useCallback((value) => setDiscountType(value), []);
+  const handleDateRangeChange = useCallback((value) => {
+    setDateRange(value);
+    if (value === "custom") setDatePickerActive(true);
   }, []);
+  const handleDatePickerChange = useCallback(({ start, end }) => setCustomRange({ start, end }), []);
+  const applyCustomDate = useCallback(() => setDatePickerActive(false), []);
   
-  // Filter data based on selections
+  // Data processing with proper date filtering
   const filteredData = analytics.filter(record => {
-    const typeMatch = discountType === "all" || 
-                      record.discountType.toLowerCase() === discountType.toLowerCase();
+    const typeMatch = discountType === "all" || record.discountType.toLowerCase() === discountType.toLowerCase();
     
     let dateMatch = true;
     const recordDate = new Date(record.appliedAt);
@@ -163,21 +129,16 @@ export default function AnalyticsPage() {
     return typeMatch && dateMatch;
   });
   
-  const volumeDiscounts = filteredData.filter(
-    (r) => r.discountType.toLowerCase() === "volume"
-  );
+  const volumeDiscounts = filteredData.filter(r => r.discountType.toLowerCase() === "volume");
+  const bogoDiscounts = filteredData.filter(r => r.discountType.toLowerCase() === "bogo");
   
-  const bogoDiscounts = filteredData.filter(
-    (r) => r.discountType.toLowerCase() === "bogo"
-  );
-
-  // Prepare data for charts
+  // Chart data
   const chartData = filteredData.reduce((acc, cur) => {
     const date = new Date(cur.appliedAt).toLocaleDateString();
-    let existing = acc.find((item) => item.date === date);
+    let existing = acc.find(item => item.date === date);
     
     if (!existing) {
-      existing = { date, volume: 0, bogo: 0 };
+      existing = { date, volume: 0, bogo: 0, total: 0 };
       acc.push(existing);
     }
     
@@ -186,10 +147,12 @@ export default function AnalyticsPage() {
     } else if (cur.discountType.toLowerCase() === "bogo") {
       existing.bogo += cur.discountAmount;
     }
+    existing.total = existing.volume + existing.bogo;
     
     return acc;
   }, []).sort((a, b) => new Date(a.date) - new Date(b.date));
 
+  // Time of day data
   const timeOfDayData = filteredData.reduce((acc, cur) => {
     const hour = new Date(cur.appliedAt).getHours();
     const existing = acc.find((d) => d.hour === hour);
@@ -204,32 +167,31 @@ export default function AnalyticsPage() {
   }, {});
 
   const deviceChartData = Object.entries(deviceStats).map(([type, value]) => ({
-    name: type,
+    name: type.charAt(0).toUpperCase() + type.slice(1),
     value,
   }));
-
+  
   // Calculations
-  const average = (arr) =>
-    arr.length === 0 ? 0 : arr.reduce((a, b) => a + b, 0) / arr.length;
+  const average = (arr) => arr.length === 0 ? 0 : arr.reduce((a, b) => a + b, 0) / arr.length;
   
   const totalOrderValue = {
-    volume: volumeDiscounts.reduce((sum, item) => sum + (item.cartValue || 0), 0).toFixed(2),
-    bogo: bogoDiscounts.reduce((sum, item) => sum + (item.cartValue || 0), 0).toFixed(2),
+    volume: volumeDiscounts.reduce((sum, item) => sum + (item.cartValue || 0), 0),
+    bogo: bogoDiscounts.reduce((sum, item) => sum + (item.cartValue || 0), 0),
   };
   
   const avgOrderValue = {
-    volume: average(volumeDiscounts.map((r) => r.cartValue || 0)).toFixed(2),
-    bogo: average(bogoDiscounts.map((r) => r.cartValue || 0)).toFixed(2),
+    volume: average(volumeDiscounts.map(r => r.cartValue || 0)),
+    bogo: average(bogoDiscounts.map(r => r.cartValue || 0)),
   };
 
   const avgCartSize = {
-    volume: average(volumeDiscounts.map((r) => r.cartSize || 0)).toFixed(1),
-    bogo: average(bogoDiscounts.map((r) => r.cartSize || 0)).toFixed(1),
+    volume: average(volumeDiscounts.map(r => r.cartSize || 0)),
+    bogo: average(bogoDiscounts.map(r => r.cartSize || 0)),
   };
 
   const conversionRate = {
-    volume: average(volumeDiscounts.map((r) => r.conversionRate || 0)).toFixed(1),
-    bogo: average(bogoDiscounts.map((r) => r.conversionRate || 0)).toFixed(1),
+    volume: average(volumeDiscounts.map(r => r.conversionRate || 0)),
+    bogo: average(bogoDiscounts.map(r => r.conversionRate || 0)),
   };
 
   // Product data for lists
@@ -267,96 +229,20 @@ export default function AnalyticsPage() {
   const topDiscountCount = allDiscounts.filter(
     d => d.discountId === topDiscount?.discountId
   ).length;
-
-  // Dashboard styles
-  const styles = {
-    card: {
-      height: "100%",
-      display: "flex",
-      flexDirection: "column"
-    },
-    cardHeader: {
-      borderBottom: "1px solid #e6e6e6",
-      paddingBottom: "16px",
-      marginBottom: "16px"
-    },
-    cardContent: {
-      flex: 1,
-      display: "flex",
-      flexDirection: "column"
-    },
-    metricValue: {
-      fontSize: "28px",
-      fontWeight: "700",
-      marginBottom: "4px"
-    },
-    metricLabel: {
-      fontSize: "14px",
-      color: "#6d7175",
-      marginBottom: "16px"
-    },
-    chartContainer: {
-      width: "100%",
-      height: "300px",
-      marginTop: "16px"
-    },
-    smallChartContainer: {
-      width: "100%",
-      height: "220px",
-      marginTop: "16px"
-    },
-    topProducts: {
-      marginTop: "16px",
-      flex: 1
-    },
-    productItem: {
-      display: "flex",
-      justifyContent: "space-between",
-      padding: "8px 0",
-      borderBottom: "1px solid #e6e6e6"
-    },
-    flexColumn: {
-      display: "flex",
-      flexDirection: "column",
-      height: "100%"
-    },
-    // New styles for improved chart spacing
-    chartLegend: {
-      marginTop: "20px"
-    },
-    chartWrapper: {
-      padding: "10px 0 30px 0" // Add padding above and below chart
-    },
-    // New styles for error logs
-    errorCard: {
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      marginTop: "16px"
-    },
-    errorItem: {
-      display: "flex",
-      justifyContent: "space-between",
-      padding: "8px 0",
-      borderBottom: "1px solid #e6e6e6"
-    },
-    errorCount: {
-      fontWeight: "700",
-      color: "#de3618"
+  
+  // Error processing
+  const processedErrorLogs = errorLogsData.reduce((acc, { date, error, count }) => {
+    const existingDate = acc.find(item => item.date === date);
+    if (existingDate) {
+      existingDate[error] = count;
+    } else {
+      const newEntry = { date };
+      newEntry[error] = count;
+      acc.push(newEntry);
     }
-  };
+    return acc;
+  }, []);
 
-  if (analytics.length === 0) {
-    return (
-      <Page title="Discount Analytics">
-        <Text variant="bodyMd">
-          No analytics data found. Please seed your database.
-        </Text>
-      </Page>
-    );
-  }
-
-  // Get top error types
   const errorTypeCounts = errorLogsData.reduce((acc, { error, count }) => {
     acc[error] = (acc[error] || 0) + count;
     return acc;
@@ -367,531 +253,525 @@ export default function AnalyticsPage() {
     .slice(0, 5)
     .map(([error, count]) => ({ error, count }));
 
-  // Custom legend renderer for better spacing
-  const renderLegend = (props) => {
-    const { payload } = props;
-    
-    return (
-      <div style={styles.chartLegend}>
-        <ul style={{ 
-          display: "flex", 
-          justifyContent: "center", 
-          listStyle: "none", 
-          padding: 0, 
-          margin: "24px 0 8px 0"
+  // Custom Tooltip
+  const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div style={{
+          backgroundColor: 'white',
+          padding: '12px 16px',
+          border: '1px solid #e5e7eb',
+          borderRadius: '8px',
+          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
         }}>
+          <Text variant="bodyMd" fontWeight="medium">{label}</Text>
           {payload.map((entry, index) => (
-            <li 
-              key={`legend-${index}`} 
-              style={{ 
-                display: "inline-flex", 
-                alignItems: "center", 
-                marginRight: "24px" 
-              }}
-            >
-              <span style={{ 
-                display: "inline-block", 
-                width: "12px", 
-                height: "12px", 
-                backgroundColor: entry.color, 
-                marginRight: "8px", 
-                borderRadius: "2px"
-              }}></span>
-              <span>{entry.value}</span>
-            </li>
+            <div key={index} style={{ color: entry.color, marginTop: '4px' }}>
+              <Text variant="bodySm">{entry.name}: ${entry.value?.toFixed(2) || entry.value}</Text>
+            </div>
           ))}
-        </ul>
-      </div>
-    );
+        </div>
+      );
+    }
+    return null;
   };
 
+  // Metric Card Component
+  const MetricCard = ({ title, value, subtitle, trend, color = COLORS.primary }) => (
+    <Card padding="500">
+      <BlockStack gap="300">
+        <Text variant="bodyMd" color="subdued">{title}</Text>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+          <Text variant="heading2xl" style={{ color }}>{value}</Text>
+          {trend && (
+            <Badge tone={trend > 0 ? "success" : "critical"}>
+              {trend > 0 ? '+' : ''}{trend}%
+            </Badge>
+          )}
+        </div>
+        {subtitle && <Text variant="bodySm" color="subdued">{subtitle}</Text>}
+      </BlockStack>
+    </Card>
+  );
+
+  if (analytics.length === 0) {
+    return (
+      <Page title="Analytics">
+        <Card padding="800">
+          <BlockStack gap="400" align="center">
+            <Text variant="headingLg" color="subdued">No analytics data available</Text>
+            <Text variant="bodyMd" color="subdued">Analytics will appear here once you have discount activity.</Text>
+          </BlockStack>
+        </Card>
+      </Page>
+    );
+  }
+
   return (
-    <Page title="Discount Analytics" fullWidth>
-      <BlockStack gap="500">
-        {/* Top Filter Bar */}
-        <Card padding="400">
-          <Grid>
-            <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 6, lg: 6, xl: 6 }}>
-              <Select
-                label="Discount Type"
-                options={[
-                  { label: "All Discounts", value: "all" },
-                  { label: "Volume Discounts", value: "volume" },
-                  { label: "BOGO Discounts", value: "bogo" }
-                ]}
-                value={discountType}
-                onChange={handleDiscountTypeChange}
-              />
-            </Grid.Cell>
-            <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 6, lg: 6, xl: 6 }}>
-              <Popover
-                active={datePickerActive}
-                activator={
-                  <div>
-                    <Select
-                      label="Date Range"
-                      options={[
-                        { label: "Last 7 Days", value: "last7" },
-                        { label: "Last 30 Days", value: "last30" },
-                        { label: "Last 90 Days", value: "last90" },
-                        { label: "Custom Range", value: "custom" }
-                      ]}
-                      value={dateRange}
-                      onChange={handleDateRangeChange}
+    <Page title="Analytics" fullWidth>
+      <BlockStack gap="600">
+        {/* Header with Filters */}
+        <Card padding="500">
+          <BlockStack gap="400">
+            <Text variant="headingLg">Discount Performance Analytics</Text>
+            <Grid>
+              <Grid.Cell columnSpan={{ xs: 6, sm: 3, md: 3, lg: 3, xl: 3 }}>
+                <Select
+                  label="Discount Type"
+                  options={[
+                    { label: "All Discounts", value: "all" },
+                    { label: "Volume Discounts", value: "volume" },
+                    { label: "BOGO Discounts", value: "bogo" }
+                  ]}
+                  value={discountType}
+                  onChange={handleDiscountTypeChange}
+                />
+              </Grid.Cell>
+              <Grid.Cell columnSpan={{ xs: 6, sm: 3, md: 3, lg: 3, xl: 3 }}>
+                <Popover
+                  active={datePickerActive}
+                  activator={
+                    <div>
+                      <Select
+                        label="Date Range"
+                        options={[
+                          { label: "Last 7 Days", value: "last7" },
+                          { label: "Last 30 Days", value: "last30" },
+                          { label: "Last 90 Days", value: "last90" },
+                          { label: "Custom Range", value: "custom" }
+                        ]}
+                        value={dateRange}
+                        onChange={handleDateRangeChange}
+                      />
+                    </div>
+                  }
+                  onClose={toggleDatePicker}
+                >
+                  <div style={{ padding: "16px" }}>
+                    <DatePicker
+                      month={customRange.start.getMonth()}
+                      year={customRange.start.getFullYear()}
+                      onChange={handleDatePickerChange}
+                      selected={customRange}
+                      allowRange
                     />
+                    <div style={{ marginTop: "16px", textAlign: "right" }}>
+                      <Button onClick={applyCustomDate} variant="primary">
+                        Apply
+                      </Button>
+                    </div>
                   </div>
-                }
-                onClose={toggleDatePicker}
-              >
-                <div style={{ padding: "16px" }}>
-                  <DatePicker
-                    month={customRange.start.getMonth()}
-                    year={customRange.start.getFullYear()}
-                    onChange={handleDatePickerChange}
-                    selected={customRange}
-                    allowRange
+                </Popover>
+              </Grid.Cell>
+            </Grid>
+          </BlockStack>
+        </Card>
+
+        {/* Key Metrics */}
+        <Grid>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3 }}>
+            <MetricCard
+              title="Total Revenue"
+              value={`$${(totalOrderValue.volume + totalOrderValue.bogo).toFixed(0)}`}
+              subtitle="From discount applications"
+              trend={12.5}
+              color={COLORS.success}
+            />
+          </Grid.Cell>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3 }}>
+            <MetricCard
+              title="Avg Order Value"
+              value={`$${((avgOrderValue.volume + avgOrderValue.bogo) / 2).toFixed(0)}`}
+              subtitle="Across all discount types"
+              trend={8.2}
+              color={COLORS.primary}
+            />
+          </Grid.Cell>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3 }}>
+            <MetricCard
+              title="Conversion Rate"
+              value={`${((conversionRate.volume + conversionRate.bogo) / 2).toFixed(1)}%`}
+              subtitle="Average across campaigns"
+              trend={-2.1}
+              color={COLORS.warning}
+            />
+          </Grid.Cell>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3 }}>
+            <MetricCard
+              title="Active Discounts"
+              value="12"
+              subtitle="Currently running"
+              color={COLORS.accent}
+            />
+          </Grid.Cell>
+        </Grid>
+
+        {/* Main Performance Chart */}
+        <Card padding="500">
+          <BlockStack gap="400">
+            <InlineStack align="space-between">
+              <Text variant="headingMd">Performance Over Time</Text>
+              <Badge tone="info">Last 30 days</Badge>
+            </InlineStack>
+            <div style={{ height: "350px", width: "100%" }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                  <defs>
+                    <linearGradient id="volumeGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.primary} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={COLORS.primary} stopOpacity={0.0}/>
+                    </linearGradient>
+                    <linearGradient id="bogoGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.secondary} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={COLORS.secondary} stopOpacity={0.0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <XAxis dataKey="date" stroke="#64748b" fontSize={12} />
+                  <YAxis stroke="#64748b" fontSize={12} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend />
+                  <Area
+                    type="monotone"
+                    dataKey="volume"
+                    stackId="1"
+                    stroke={COLORS.primary}
+                    fill="url(#volumeGradient)"
+                    strokeWidth={2}
+                    name="Volume Discounts"
                   />
-                  <div style={{ marginTop: "16px", textAlign: "right" }}>
-                    <Button
-                      onClick={applyCustomDate}
-                      primary
-                    >
-                      Apply
-                    </Button>
-                  </div>
+                  <Area
+                    type="monotone"
+                    dataKey="bogo"
+                    stackId="1"
+                    stroke={COLORS.secondary}
+                    fill="url(#bogoGradient)"
+                    strokeWidth={2}
+                    name="BOGO Discounts"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </BlockStack>
+        </Card>
+
+        {/* Secondary Metrics - Including missing metrics */}
+        <Grid>
+          {/* Comprehensive Breakdown */}
+          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 4, lg: 4, xl: 4 }}>
+            <Card padding="500">
+              <BlockStack gap="400">
+                <Text variant="headingMd">Discount Type Breakdown</Text>
+                <Grid>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 12, lg: 12, xl: 12 }}>
+                    <BlockStack gap="200">
+                      <Text variant="bodyMd" color="subdued">Volume Discounts</Text>
+                      <Text variant="headingLg" style={{ color: COLORS.primary }}>
+                        ${avgOrderValue.volume.toFixed(0)}
+                      </Text>
+                      <Text variant="bodySm" color="subdued">Average order value</Text>
+                    </BlockStack>
+                  </Grid.Cell>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 12, lg: 12, xl: 12 }}>
+                    <BlockStack gap="200">
+                      <Text variant="bodyMd" color="subdued">BOGO Discounts</Text>
+                      <Text variant="headingLg" style={{ color: COLORS.secondary }}>
+                        ${avgOrderValue.bogo.toFixed(0)}
+                      </Text>
+                      <Text variant="bodySm" color="subdued">Average order value</Text>
+                    </BlockStack>
+                  </Grid.Cell>
+                </Grid>
+                <Divider />
+                <Grid>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 12, lg: 12, xl: 12 }}>
+                    <Text variant="bodySm" color="subdued">Conversion Rate</Text>
+                    <Text variant="headingMd">{conversionRate.volume.toFixed(1)}%</Text>
+                  </Grid.Cell>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 12, lg: 12, xl: 12 }}>
+                    <Text variant="bodySm" color="subdued">Conversion Rate</Text>
+                    <Text variant="headingMd">{conversionRate.bogo.toFixed(1)}%</Text>
+                  </Grid.Cell>
+                </Grid>
+              </BlockStack>
+            </Card>
+          </Grid.Cell>
+
+          {/* Time of Day Performance */}
+          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 8, lg: 8, xl: 8 }}>
+            <Card padding="500">
+              <BlockStack gap="400">
+                <Text variant="headingMd">Time-of-Day Performance</Text>
+                <div style={{ height: "300px", width: "100%" }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={timeOfDayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                      <XAxis dataKey="hour" stroke="#64748b" fontSize={12} />
+                      <YAxis stroke="#64748b" fontSize={12} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Legend />
+                      <Bar name="Discount Applications" dataKey="count" fill={COLORS.accent} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
-              </Popover>
-            </Grid.Cell>
-          </Grid>
-        </Card>
+              </BlockStack>
+            </Card>
+          </Grid.Cell>
+        </Grid>
 
-        {/* Main Chart - Full Width */}
-        <Card padding="0">
-          <div style={{ padding: "20px" }}>
-            <div style={styles.cardHeader}>
-              <Text variant="headingLg">Discount Performance Over Time</Text>
-            </div>
-            <div style={styles.chartWrapper}>
-              <div style={styles.chartContainer}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={chartData}
-                    margin={{ top: 20, right: 30, left: 20, bottom: 40 }} // Increased bottom margin
-                  >
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-                    <XAxis 
-                      dataKey="date" 
-                      padding={{ left: 30, right: 30 }}
-                      dy={20} // Push x-axis labels further down
-                    />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend 
-                      content={renderLegend}
-                      verticalAlign="bottom" 
-                      height={50} // Increased legend height
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="volume"
-                      name="Volume Discounts"
-                      stroke="#5c6ac4"
-                      strokeWidth={2}
-                      dot={{ r: 4 }}
-                      activeDot={{ r: 6 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="bogo"
-                      name="BOGO Discounts"
-                      stroke="#47B881"
-                      strokeWidth={2}
-                      dot={{ r: 4 }}
-                      activeDot={{ r: 6 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Top Metrics Row */}
-        <Grid gap="500">
+        {/* Additional Metrics Row */}
+        <Grid>
           {/* Top Performing Discount */}
           <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
+            <Card padding="500">
+              <BlockStack gap="400">
                 <Text variant="headingMd">Top Performing Discount</Text>
-              </div>
-              <div style={styles.cardContent}>
                 {topDiscount ? (
                   <BlockStack gap="300">
-                    <Text variant="heading2xl">{topDiscount.discountId}</Text>
+                    <Text variant="headingLg">{topDiscount.discountId}</Text>
                     <InlineStack gap="400" align="space-between">
                       <div>
                         <Text variant="bodyMd" color="subdued">Total Usage</Text>
-                        <Text variant="headingLg">{topDiscountCount}</Text>
+                        <Text variant="headingMd">{topDiscountCount}</Text>
                       </div>
                       <div>
                         <Text variant="bodyMd" color="subdued">Total Value</Text>
-                        <Text variant="headingLg">${topDiscount.discountAmount.toFixed(2)}</Text>
+                        <Text variant="headingMd">${topDiscount.discountAmount.toFixed(2)}</Text>
                       </div>
                     </InlineStack>
-                    <Text variant="bodyMd">
-                      Type: <strong>{topDiscount.discountType}</strong>
-                    </Text>
-                    <Text variant="bodyMd">
-                      Shop: {topDiscount.shopId}
-                    </Text>
+                    <Badge tone="info">{topDiscount.discountType}</Badge>
                   </BlockStack>
                 ) : (
                   <Text>No discount data available</Text>
                 )}
-              </div>
-            </Card>
-          </Grid.Cell>
-
-          {/* Average Order Value */}
-          <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Average Order Value</Text>
-              </div>
-              <div style={styles.cardContent}>
-                <BlockStack gap="400">
-                  <div>
-                    <Text variant="bodyMd" color="subdued">Volume Discounts</Text>
-                    <div style={styles.metricValue}>${avgOrderValue.volume}</div>
-                  </div>
-                  <div>
-                    <Text variant="bodyMd" color="subdued">BOGO Discounts</Text>
-                    <div style={styles.metricValue}>${avgOrderValue.bogo}</div>
-                  </div>
-                </BlockStack>
-              </div>
+              </BlockStack>
             </Card>
           </Grid.Cell>
 
           {/* Average Cart Size */}
-          <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 4, lg: 4, xl: 4 }}>
+            <Card padding="500">
+              <BlockStack gap="400">
                 <Text variant="headingMd">Average Cart Size</Text>
-              </div>
-              <div style={styles.cardContent}>
-                <BlockStack gap="400">
+                <BlockStack gap="300">
                   <div>
                     <Text variant="bodyMd" color="subdued">Volume Discounts</Text>
-                    <div style={styles.metricValue}>{avgCartSize.volume} items</div>
+                    <Text variant="headingLg" style={{ color: COLORS.primary }}>
+                      {avgCartSize.volume.toFixed(1)} items
+                    </Text>
                   </div>
                   <div>
                     <Text variant="bodyMd" color="subdued">BOGO Discounts</Text>
-                    <div style={styles.metricValue}>{avgCartSize.bogo} items</div>
+                    <Text variant="headingLg" style={{ color: COLORS.secondary }}>
+                      {avgCartSize.bogo.toFixed(1)} items
+                    </Text>
                   </div>
                 </BlockStack>
-              </div>
-            </Card>
-          </Grid.Cell>
-        </Grid>
-
-        {/* Second Row */}
-        <Grid gap="500">
-          {/* Time of Day Performance */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 6 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Time-of-day Performance</Text>
-              </div>
-              <div style={styles.chartWrapper}>
-                <div style={styles.chartContainer}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={timeOfDayData}
-                      margin={{ top: 20, right: 30, left: 20, bottom: 40 }} // Increased bottom margin
-                    >
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-                      <XAxis
-                        dataKey="hour"
-                        dy={20} // Push x-axis labels further down
-                        label={{ 
-                          value: 'Hour of Day', 
-                          position: 'insideBottom', 
-                          offset: -15
-                        }}
-                      />
-                      <YAxis
-                        label={{ 
-                          value: 'Discount Applications', 
-                          angle: -90, 
-                          position: 'insideLeft',
-                          dx: -10
-                        }}
-                      />
-                      <Tooltip />
-                      <Legend 
-                        content={renderLegend}
-                        verticalAlign="bottom" 
-                        height={50} // Increased legend height
-                      />
-                      <Bar name="Discount Count" dataKey="count" fill="#f78da7" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+              </BlockStack>
             </Card>
           </Grid.Cell>
 
-          {/* Conversion Rates and Location Performance */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 6 }}>
-            <BlockStack gap="500">
-              {/* Conversion Rates */}
-              <Card padding="500" style={styles.card}>
-                <div style={styles.cardHeader}>
-                  <Text variant="headingMd">Conversion Rates</Text>
-                </div>
-                <Grid>
-                  <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 6, lg: 6, xl: 6 }}>
-                    <Text variant="bodyMd" color="subdued">Volume Discounts</Text>
-                    <div style={styles.metricValue}>{conversionRate.volume}%</div>
-                  </Grid.Cell>
-                  <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 6, lg: 6, xl: 6 }}>
-                    <Text variant="bodyMd" color="subdued">BOGO Discounts</Text>
-                    <div style={styles.metricValue}>{conversionRate.bogo}%</div>
-                  </Grid.Cell>
-                </Grid>
-              </Card>
-              
-              {/* Location Performance */}
-              <Card padding="500" style={styles.card}>
-                <div style={styles.cardHeader}>
-                  <Text variant="headingMd">Location Performance</Text>
-                </div>
-                <div style={styles.chartWrapper}>
-                  <div style={styles.smallChartContainer}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart margin={{ top: 0, right: 0, bottom: 20, left: 0 }}>
-                        <Pie
-                          data={countries}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={80} // Reduced slightly to make room for labels
-                          paddingAngle={5}
-                          dataKey="value"
-                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                          labelLine={{ strokeWidth: 1, stroke: "#e6e6e6" }}
-                        >
-                          {countries.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Legend 
-                          verticalAlign="bottom" 
-                          height={36}
-                          wrapperStyle={{ paddingTop: "20px" }} 
-                        />
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              </Card>
-            </BlockStack>
-          </Grid.Cell>
-        </Grid>
-
-        {/* Third Row */}
-        <Grid gap="500">
-          {/* Device Type */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Device Type Performance</Text>
-              </div>
-              <div style={styles.chartWrapper}>
-                <div style={styles.chartContainer}>
+          {/* Location Performance */}
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 4, lg: 4, xl: 4 }}>
+            <Card padding="500">
+              <BlockStack gap="400">
+                <Text variant="headingMd">Location Performance</Text>
+                <div style={{ height: "200px", width: "100%" }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <PieChart margin={{ top: 5, right: 5, bottom: 30, left: 5 }}>
+                    <PieChart>
                       <Pie
-                        data={deviceChartData}
+                        data={countries}
                         cx="50%"
-                        cy="45%" // Moved up to make room for labels
+                        cy="50%"
+                        innerRadius={40}
                         outerRadius={80}
+                        paddingAngle={2}
                         dataKey="value"
-                        nameKey="name"
-                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                        labelLine={{ strokeWidth: 1, stroke: "#e6e6e6" }}
                       >
-                        {deviceChartData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        {countries.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                         ))}
                       </Pie>
-                      <Legend 
-                        verticalAlign="bottom" 
-                        height={36}
-                        wrapperStyle={{ paddingTop: "30px" }} 
-                      />
-                      <Tooltip />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Legend />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-              </div>
-            </Card>
-          </Grid.Cell>
-
-          {/* Most Discounted Products */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Most Discounted Products</Text>
-              </div>
-              <div style={styles.topProducts}>
-                {topDiscountedProducts.map((product, index) => (
-                  <div key={index} style={styles.productItem}>
-                    <Text variant="bodyMd">Product {product.id}</Text>
-                    <Text variant="bodyMd" fontWeight="bold">{product.count} uses</Text>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </Grid.Cell>
-
-          {/* Most Purchased Products */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Most Purchased Products</Text>
-              </div>
-              <div style={styles.topProducts}>
-                {topPurchasedProducts.map((product, index) => (
-                  <div key={index} style={styles.productItem}>
-                    <Text variant="bodyMd">Product {product.id}</Text>
-                    <Text variant="bodyMd" fontWeight="bold">{product.count} purchases</Text>
-                  </div>
-                ))}
-              </div>
+              </BlockStack>
             </Card>
           </Grid.Cell>
         </Grid>
-      </BlockStack>
 
-      {/* Discount Error Logs Section */}
-      <BlockStack gap="500">
-        <div style={{ marginTop: "32px" }}>
-          <Text variant="headingLg">Discount Error Logs</Text>
-          <Text variant="bodyMd" color="subdued">Track and analyze failures in discount applications</Text>
-        </div>
-        
-        <Grid gap="500">
-          {/* Error Trend Graph */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 8, lg: 8, xl: 8 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Error Trends By Type</Text>
-              </div>
-              <div style={styles.chartWrapper}>
-                <div style={styles.chartContainer}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={processedErrorLogs}
-                      margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
-                      barGap={2}
-                      barSize={15}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-                      <XAxis 
-                        dataKey="date" 
-                        dy={15} 
-                        tick={{ fontSize: 12 }}
-                        tickFormatter={(date) => new Date(date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                      />
-                      <YAxis 
-                        label={{ 
-                          value: 'Error Count', 
-                          angle: -90, 
-                          position: 'insideLeft',
-                          dx: -10
-                        }}
-                      />
-                      <Tooltip />
-                      <Legend 
-                        content={renderLegend}
-                        verticalAlign="bottom" 
-                        height={50}
-                      />
-                      <Bar dataKey="Invalid customer" name="Invalid Customer" stackId="a" fill="#5c6ac4" />
-                      <Bar dataKey="Product not eligible" name="Product Not Eligible" stackId="a" fill="#f78da7" />
-                      <Bar dataKey="Discount expired" name="Discount Expired" stackId="a" fill="#47B881" />
-                      <Bar dataKey="Quota reached" name="Quota Reached" stackId="a" fill="#ffb347" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </Card>
-          </Grid.Cell>
-
-          {/* Top Error Types */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 4, lg: 4, xl: 4 }}>
-            <Card padding="500" style={styles.card}>
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Top Error Types</Text>
-              </div>
-              <div style={styles.cardContent}>
-                <BlockStack gap="400">
-                  {topErrors.map((error, index) => (
-                    <div key={index} style={styles.errorItem}>
-                      <Text variant="bodyMd">{error.error}</Text>
-                      <Text variant="bodyMd" style={styles.errorCount}>{error.count}</Text>
+        {/* Product Performance */}
+        <Grid>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 6, lg: 6, xl: 6 }}>
+            <Card padding="500">
+              <BlockStack gap="400">
+                <Text variant="headingMd">Most Discounted Products</Text>
+                <BlockStack gap="300">
+                  {topDiscountedProducts.map((product, index) => (
+                    <div key={index} style={{ 
+                      display: 'flex', 
+                      justifyContent: 'space-between', 
+                      alignItems: 'center',
+                      padding: '12px',
+                      backgroundColor: '#f8fafc',
+                      borderRadius: '6px'
+                    }}>
+                      <Text variant="bodyMd">Product {product.id}</Text>
+                      <Badge>{product.count} uses</Badge>
                     </div>
                   ))}
                 </BlockStack>
-                <div style={{ marginTop: "24px", padding: "16px", backgroundColor: "#F9FAFB", borderRadius: "4px" }}>
-                  <Text variant="headingSm">Error Insights</Text>
-                  <Text variant="bodyMd" color="subdued" as="p" style={{ marginTop: "8px" }}>
-                    "Product not eligible" accounts for the majority of discount application failures. 
-                    Consider reviewing eligibility criteria or improving communication to customers.
-                  </Text>
-                </div>
-              </div>
+              </BlockStack>
             </Card>
           </Grid.Cell>
 
-          {/* Additional Error Metrics */}
-          <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Grid.Cell columnSpan={{ xs: 12, sm: 6, md: 6, lg: 6, xl: 6 }}>
             <Card padding="500">
-              <div style={styles.cardHeader}>
-                <Text variant="headingMd">Error Rate Metrics</Text>
-              </div>
-              <Grid>
-                <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
-                  <div style={{ padding: "16px 0" }}>
-                    <Text variant="bodyMd" color="subdued">Overall Error Rate</Text>
-                    <div style={styles.metricValue}>7.3%</div>
-                  </div>
-                </Grid.Cell>
-                <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
-                  <div style={{ padding: "16px 0" }}>
-                    <Text variant="bodyMd" color="subdued">Mobile Error Rate</Text>
-                    <div style={styles.metricValue}>9.1%</div>
-                  </div>
-                </Grid.Cell>
-                <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
-                  <div style={{ padding: "16px 0" }}>
-                    <Text variant="bodyMd" color="subdued">Desktop Error Rate</Text>
-                    <div style={styles.metricValue}>5.8%</div>
-                  </div>
-                </Grid.Cell>
-                <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
-                  <div style={{ padding: "16px 0" }}>
-                    <Text variant="bodyMd" color="subdued">Errors Requiring Support</Text>
-                    <div style={styles.metricValue}>22%</div>
-                  </div>
-                </Grid.Cell>
-              </Grid>
+              <BlockStack gap="400">
+                <Text variant="headingMd">Most Purchased Products</Text>
+                <BlockStack gap="300">
+                  {topPurchasedProducts.map((product, index) => (
+                    <div key={index} style={{ 
+                      display: 'flex', 
+                      justifyContent: 'space-between', 
+                      alignItems: 'center',
+                      padding: '12px',
+                      backgroundColor: '#f8fafc',
+                      borderRadius: '6px'
+                    }}>
+                      <Text variant="bodyMd">Product {product.id}</Text>
+                      <Badge tone="success">{product.count} purchases</Badge>
+                    </div>
+                  ))}
+                </BlockStack>
+              </BlockStack>
             </Card>
           </Grid.Cell>
         </Grid>
+
+        {/* Device Performance - standalone */}
+        <Card padding="500">
+          <BlockStack gap="400">
+            <Text variant="headingMd">Device Performance</Text>
+            <div style={{ height: "250px", width: "100%" }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={deviceChartData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={100}
+                    paddingAngle={2}
+                    dataKey="value"
+                  >
+                    {deviceChartData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </BlockStack>
+        </Card>
+
+        {/* Error Analytics */}
+        <BlockStack gap="500">
+          <Text variant="headingLg">Error Analytics</Text>
+          
+          <Grid>
+            <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 8, lg: 8, xl: 8 }}>
+              <Card padding="500">
+                <BlockStack gap="400">
+                  <Text variant="headingMd">Error Trends</Text>
+                  <div style={{ height: "300px", width: "100%" }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={processedErrorLogs} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                        <XAxis dataKey="date" stroke="#64748b" fontSize={12} />
+                        <YAxis stroke="#64748b" fontSize={12} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Legend />
+                        <Bar dataKey="Invalid customer" name="Invalid Customer" stackId="a" fill={COLORS.danger} />
+                        <Bar dataKey="Product not eligible" name="Product Not Eligible" stackId="a" fill={COLORS.warning} />
+                        <Bar dataKey="Discount expired" name="Discount Expired" stackId="a" fill={COLORS.neutral} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </BlockStack>
+              </Card>
+            </Grid.Cell>
+
+            <Grid.Cell columnSpan={{ xs: 12, sm: 12, md: 4, lg: 4, xl: 4 }}>
+              <Card padding="500">
+                <BlockStack gap="400">
+                  <Text variant="headingMd">Top Error Types</Text>
+                  <BlockStack gap="300">
+                    {topErrors.map((error, index) => (
+                      <div key={index} style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        alignItems: 'center',
+                        padding: '12px',
+                        backgroundColor: '#f8fafc',
+                        borderRadius: '6px'
+                      }}>
+                        <Text variant="bodyMd">{error.error}</Text>
+                        <Badge tone="critical">{error.count}</Badge>
+                      </div>
+                    ))}
+                  </BlockStack>
+                </BlockStack>
+              </Card>
+            </Grid.Cell>
+          </Grid>
+
+          {/* Error Metrics */}
+          <Grid>
+            <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
+              <MetricCard
+                title="Overall Error Rate"
+                value="7.3%"
+                subtitle="Last 30 days"
+                trend={-1.2}
+                color={COLORS.danger}
+              />
+            </Grid.Cell>
+            <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
+              <MetricCard
+                title="Mobile Error Rate"
+                value="9.1%"
+                subtitle="Higher than average"
+                trend={2.3}
+                color={COLORS.warning}
+              />
+            </Grid.Cell>
+            <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
+              <MetricCard
+                title="Desktop Error Rate"
+                value="5.8%"
+                subtitle="Below average"
+                trend={-3.1}
+                color={COLORS.success}
+              />
+            </Grid.Cell>
+            <Grid.Cell columnSpan={{ xs: 6, sm: 6, md: 3, lg: 3, xl: 3 }}>
+              <MetricCard
+                title="Errors Requiring Support"
+                value="22%"
+                subtitle="Of total errors"
+                color={COLORS.neutral}
+              />
+            </Grid.Cell>
+          </Grid>
+        </BlockStack>
+
+        {/* Bottom margin for better spacing */}
+        <div style={{ height: "60px" }} />
       </BlockStack>
     </Page>
   );

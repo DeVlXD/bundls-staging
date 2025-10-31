@@ -3,34 +3,41 @@
 client_id = "a43fb8d2eaa56c3f2db3c1fde9a52f04"
 name = "Bundls App Staging"
 handle = "bundls-app-staging"
-application_url = "https://remarkable-apps-telephony-perfect.trycloudflare.com"
+application_url = "https://provides-gamma-helen-specifies.trycloudflare.com"
 embedded = true
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
 
 [webhooks]
 api_version = "2025-04"
 
   [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+  [[webhooks.subscriptions]]
   topics = [ "app/uninstalled" ]
   uri = "/webhooks/app/uninstalled"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/scopes_update" ]
-  uri = "/webhooks/app/scopes_update"
+  topics = [ "discounts/delete" ]
+  uri = "/webhooks/automatic_discount_rules/delete"
+
+  [[webhooks.subscriptions]]
+  topics = [ "discounts/delete" ]
+  uri = "/webhooks/discounts/delete"
+
+  [[webhooks.subscriptions]]
+  topics = [ "discounts/update" ]
+  uri = "/webhooks/discounts/update"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_products,write_products,read_orders,write_orders,read_cart_transforms,write_cart_transforms,write_discounts, read_discounts"
+scopes = "read_cart_transforms,read_discounts,read_orders,read_products,read_themes,write_cart_transforms,write_discounts,write_orders,write_products"
 
 [auth]
-redirect_urls = [
-  "https://remarkable-apps-telephony-perfect.trycloudflare.com/auth/callback",
-  "https://remarkable-apps-telephony-perfect.trycloudflare.com/auth/shopify/callback",
-  "https://remarkable-apps-telephony-perfect.trycloudflare.com/api/auth/callback"
-]
+redirect_urls = ["https://provides-gamma-helen-specifies.trycloudflare.com/auth/callback", "https://provides-gamma-helen-specifies.trycloudflare.com/auth/shopify/callback", "https://provides-gamma-helen-specifies.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false

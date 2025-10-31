@@ -1,0 +1,590 @@
+{% assign timer_bar_id = block.settings.timer_bar_id %}
+{% assign show_setup = false %}
+
+{% if timer_bar_id != blank %}
+  {% assign bar_config = shop.metafields.countdown_bars[timer_bar_id] %}
+  {% unless bar_config %}
+    {% assign show_setup = true %}
+  {% endunless %}
+{% else %}
+  {% assign show_setup = true %}
+{% endif %}
+
+{% if show_setup %}
+  <!-- Setup Required Message - styled like a content block -->
+  <div class="countdown-bar-setup" style="
+    padding: 18px 28px !important;
+    text-align: center !important;
+    background: #f9f9f9 !important;
+    border: 1px solid #ddd !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
+    margin: 16px 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    z-index: 9999 !important;
+  ">
+    {% if timer_bar_id == blank %}
+      <h3 style="margin: 0 0 8px 0 !important; font-size: 18px !important; color: #333 !important;">⚙️ Setup Required</h3>
+      <p style="margin: 0 0 4px 0 !important; font-size: 16px !important; color: #666 !important; font-weight: 500 !important;">
+        Please enter your <strong>Timer Bar ID</strong> in the block settings above.
+      </p>
+      <p style="font-size: 12px !important; color: #666 !important; margin: 8px 0 0 0 !important;">
+        Get your Timer Bar ID from the countdown timer bar app.
+      </p>
+    {% else %}
+      <h3 style="margin: 0 0 8px 0 !important; font-size: 18px !important; color: #333 !important;">❌ Timer Bar Not Found</h3>
+      <p style="margin: 0 0 4px 0 !important; font-size: 16px !important; color: #666 !important; font-weight: 500 !important;">
+        Timer Bar ID "<strong>{{ timer_bar_id }}</strong>" not found.
+      </p>
+      <p style="font-size: 12px !important; color: #666 !important; margin: 8px 0 0 0 !important;">
+        Please check that the timer bar was saved correctly in the app.
+      </p>
+    {% endif %}
+  </div>
+
+{% else %}
+  <!-- Countdown Bar Container -->
+  <div id="countdown-bar-{{ block.id }}" 
+       data-config="{{ bar_config | escape }}"
+       data-timer-bar-id="{{ timer_bar_id | escape }}"
+       data-block-id="{{ block.id }}"
+       style="display: none;">
+    
+    <script>
+      (function() {
+        const configElement = document.getElementById('countdown-bar-{{ block.id }}');
+        
+        if (!configElement) {
+          return;
+        }
+        
+        let config;
+        try {
+          config = JSON.parse(configElement.dataset.config);
+        } catch (e) {
+          return;
+        }
+        
+        // Check if timer should be shown based on scheduled start
+        function shouldShowTimer() {
+          if (config.timerStarts === 'scheduled') {
+            const startDate = config.startDate || '2025-06-10';
+            const startHour = config.startHour || '12';
+            const startMinute = config.startMinute || '00';
+            const startAmPm = config.startAmPm || 'AM';
+            
+            const scheduledStartDate = new Date(startDate + 'T' + startHour.padStart(2, '0') + ':' + startMinute.padStart(2, '0') + ':00');
+            
+            // Adjust for AM/PM
+            if (startAmPm === 'PM' && parseInt(startHour, 10) !== 12) {
+              scheduledStartDate.setHours(scheduledStartDate.getHours() + 12);
+            } else if (startAmPm === 'AM' && parseInt(startHour, 10) === 12) {
+              scheduledStartDate.setHours(0);
+            }
+            
+            const now = new Date();
+            return now >= scheduledStartDate;
+          }
+          
+          return true;
+        }
+        
+        // If timer shouldn't be shown yet, don't render anything
+        if (!shouldShowTimer()) {
+          return;
+        }
+        
+        // Check if user previously closed this bar
+        const wasClosed = sessionStorage.getItem('countdown-bar-closed-{{ block.id }}');
+        if (wasClosed) {
+          return;
+        }
+        
+        // Track if timer has expired
+        let hasExpired = false;
+        
+        // Create the countdown bar element
+        const countdownBar = document.createElement('div');
+        countdownBar.setAttribute('data-countdown-bar', config.timerId || 'unknown');
+        
+        // Apply base styles
+        const baseStyles = {
+          position: 'fixed',
+          top: '0',
+          left: '0',
+          right: '0',
+          width: '100vw',
+          height: (parseInt(config.barHeight) + 36) + 'px',
+          zIndex: '2147483647',
+          margin: '0',
+          padding: '18px 28px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          fontFamily: getFontFamily(config.fontFamily),
+          color: '#' + config.textColor,
+          fontWeight: '500',
+          lineHeight: '1.4',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
+        };
+        
+        // Apply background
+        if (config.backgroundType === 'gradient') {
+          baseStyles.background = `linear-gradient(${config.gradientAngle}deg, #${config.firstGradientColor}, #${config.secondGradientColor})`;
+        } else {
+          baseStyles.backgroundColor = '#' + config.backgroundColor;
+        }
+        
+        // Apply animation
+        if (config.animationStyle === 'pulse') {
+          baseStyles.animation = 'countdownPulse 2s ease-in-out infinite alternate';
+        } else if (config.animationStyle === 'slide') {
+          baseStyles.animation = 'countdownSlide 0.6s ease-out';
+        }
+        
+        Object.assign(countdownBar.style, baseStyles);
+        
+        // Function to show expired message
+        function showExpiredMessage() {
+          if (config.onceEnds === 'expired') {
+            // Clear the timer bar content and show expired message
+            countdownBar.innerHTML = '';
+            
+            const expiredElement = document.createElement('div');
+            expiredElement.style.cssText = `
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 100%;
+              font-size: ${config.fontSize}px;
+              color: #${config.textColor};
+              font-weight: 600;
+              letter-spacing: 0.5px;
+              margin: 0;
+            `;
+            expiredElement.textContent = config.expiredMessage || 'This offer has expired!';
+            
+            // Add close button if enabled
+            if (config.showCloseButton) {
+              const closeButton = document.createElement('button');
+              closeButton.innerHTML = '×';
+              closeButton.style.cssText = `
+                position: absolute;
+                right: 28px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #${config.textColor};
+                font-size: 18px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                backdrop-filter: blur(5px);
+                font-weight: bold;
+                z-index: 10;
+                margin: 0;
+              `;
+              
+              closeButton.addEventListener('click', () => {
+                countdownBar.style.transition = 'all 0.4s ease';
+                countdownBar.style.opacity = '0';
+                countdownBar.style.transform = 'translateY(-100%)';
+                
+                setTimeout(() => {
+                  countdownBar.remove();
+                  const currentPadding = parseInt(document.body.style.paddingTop) || 0;
+                  const barHeight = parseInt(config.barHeight) + 36;
+                  document.body.style.paddingTop = Math.max(0, currentPadding - barHeight) + 'px';
+                }, 400);
+                
+                sessionStorage.setItem('countdown-bar-closed-{{ block.id }}', 'true');
+              });
+              
+              countdownBar.appendChild(closeButton);
+            }
+            
+            countdownBar.appendChild(expiredElement);
+          } else if (config.onceEnds === 'hide') {
+            // Hide the entire timer bar
+            countdownBar.style.transition = 'all 0.4s ease';
+            countdownBar.style.opacity = '0';
+            countdownBar.style.transform = 'translateY(-100%)';
+            
+            setTimeout(() => {
+              countdownBar.remove();
+              const currentPadding = parseInt(document.body.style.paddingTop) || 0;
+              const barHeight = parseInt(config.barHeight) + 36;
+              document.body.style.paddingTop = Math.max(0, currentPadding - barHeight) + 'px';
+            }, 400);
+          }
+        }
+        
+        // Create content container
+        const contentContainer = document.createElement('div');
+        contentContainer.style.cssText = `
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+          width: 100%;
+          flex-wrap: nowrap;
+          padding-right: ${config.showCloseButton ? '60px' : '0'};
+        `;
+        
+        // Create message element
+        const messageElement = document.createElement('span');
+        messageElement.textContent = config.message || 'Limited Time Offer!';
+        messageElement.style.cssText = `
+          font-weight: 600;
+          font-size: ${config.fontSize}px;
+          color: #${config.textColor};
+          letter-spacing: 0.5px;
+          white-space: nowrap;
+          flex-shrink: 0;
+          margin: 0;
+        `;
+        
+        // Create timer display
+        const timerDisplay = document.createElement('span');
+        timerDisplay.style.cssText = `
+          font-family: monospace;
+          font-weight: bold;
+          font-size: ${config.timerSize}px;
+          color: #${config.timerColor};
+          letter-spacing: 2px;
+          padding: 8px 12px;
+          background: rgba(255, 255, 255, 0.1);
+          border-radius: 6px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          backdrop-filter: blur(5px);
+          white-space: nowrap;
+          flex-shrink: 0;
+          margin: 0;
+        `;
+        timerDisplay.textContent = '00:00:00:00';
+        
+        contentContainer.appendChild(messageElement);
+        contentContainer.appendChild(timerDisplay);
+        
+        // Create Shop Now button if enabled
+        if (config.showShopButton) {
+          const shopButton = document.createElement('a');
+          shopButton.href = '/collections/all';
+          shopButton.textContent = config.shopButtonText || 'Shop Now!';
+          shopButton.style.cssText = `
+            background: #${getButtonColor(config)};
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: none;
+            cursor: pointer;
+            margin: 0;
+          `;
+          
+          shopButton.addEventListener('mouseenter', () => {
+            shopButton.style.transform = 'translateY(-2px)';
+            shopButton.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+          });
+          
+          shopButton.addEventListener('mouseleave', () => {
+            shopButton.style.transform = 'translateY(0)';
+            shopButton.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+          });
+          
+          contentContainer.appendChild(shopButton);
+        }
+        
+        // Create close button if enabled
+        if (config.showCloseButton) {
+          const closeButton = document.createElement('button');
+          closeButton.innerHTML = '×';
+          closeButton.style.cssText = `
+            position: absolute;
+            right: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #${config.textColor};
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            font-weight: bold;
+            z-index: 10;
+            margin: 0;
+          `;
+          
+          closeButton.addEventListener('mouseenter', () => {
+            closeButton.style.background = 'rgba(255, 255, 255, 0.3)';
+            closeButton.style.transform = 'translateY(-50%) scale(1.1)';
+          });
+          
+          closeButton.addEventListener('mouseleave', () => {
+            closeButton.style.background = 'rgba(255, 255, 255, 0.2)';
+            closeButton.style.transform = 'translateY(-50%) scale(1)';
+          });
+          
+          closeButton.addEventListener('click', () => {
+            countdownBar.style.transition = 'all 0.4s ease';
+            countdownBar.style.opacity = '0';
+            countdownBar.style.transform = 'translateY(-100%)';
+            
+            setTimeout(() => {
+              countdownBar.remove();
+              const currentPadding = parseInt(document.body.style.paddingTop) || 0;
+              const barHeight = parseInt(config.barHeight) + 36;
+              document.body.style.paddingTop = Math.max(0, currentPadding - barHeight) + 'px';
+            }, 400);
+            
+            sessionStorage.setItem('countdown-bar-closed-{{ block.id }}', 'true');
+          });
+          
+          countdownBar.appendChild(closeButton);
+        }
+        
+        countdownBar.appendChild(contentContainer);
+        
+        // Timer calculation function with expiration detection
+        function calculateTimeLeft() {
+          if (config.timerType === 'fixed') {
+            const totalSeconds = parseInt(config.fixedMinutes, 10) * 60;
+            const now = new Date();
+            const secondsElapsed = Math.floor((now.getTime() % (totalSeconds * 1000)) / 1000);
+            const remainingSeconds = totalSeconds - secondsElapsed;
+
+            if (remainingSeconds > 0) {
+              const days = Math.floor(remainingSeconds / (60 * 60 * 24));
+              const hours = Math.floor((remainingSeconds % (60 * 60 * 24)) / (60 * 60));
+              const minutes = Math.floor((remainingSeconds % (60 * 60)) / 60);
+              const seconds = remainingSeconds % 60;
+
+              return {
+                days: days.toString().padStart(2, '0'),
+                hours: hours.toString().padStart(2, '0'),
+                minutes: minutes.toString().padStart(2, '0'),
+                seconds: seconds.toString().padStart(2, '0'),
+                isExpired: false
+              };
+            }
+          } else if (config.timerType === 'countdown') {
+            const targetDate = new Date(`${config.endDate}T${config.hour.padStart(2, '0')}:${config.minute.padStart(2, '0')}:00`);
+            
+            if (config.amPm === 'PM' && parseInt(config.hour, 10) !== 12) {
+              targetDate.setHours(targetDate.getHours() + 12);
+            } else if (config.amPm === 'AM' && parseInt(config.hour, 10) === 12) {
+              targetDate.setHours(0);
+            }
+
+            const now = new Date();
+            const difference = targetDate.getTime() - now.getTime();
+
+            if (difference > 0) {
+              const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+              const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+              const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+              const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+              return {
+                days: days.toString().padStart(2, '0'),
+                hours: hours.toString().padStart(2, '0'),
+                minutes: minutes.toString().padStart(2, '0'),
+                seconds: seconds.toString().padStart(2, '0'),
+                isExpired: false
+              };
+            }
+          }
+          
+          return { 
+            days: '00', 
+            hours: '00', 
+            minutes: '00', 
+            seconds: '00',
+            isExpired: true
+          };
+        }
+        
+        // Update timer display with expiration handling
+        function updateTimer() {
+          const timeLeft = calculateTimeLeft();
+          
+          if (timeLeft.isExpired && !hasExpired) {
+            hasExpired = true;
+            showExpiredMessage();
+          } else if (!timeLeft.isExpired) {
+            timerDisplay.textContent = `${timeLeft.days} : ${timeLeft.hours} : ${timeLeft.minutes} : ${timeLeft.seconds}`;
+          }
+        }
+        
+        function getFontFamily(fontKey) {
+          const fonts = {
+            'system-ui': 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            'helvetica': '"Helvetica Neue", Helvetica, Arial, sans-serif',
+            'georgia': 'Georgia, serif',
+            'courier': '"Courier New", monospace',
+            'verdana': 'Verdana, Geneva, sans-serif',
+            'trebuchet': '"Trebuchet MS", sans-serif',
+            'lucida': '"Lucida Sans Unicode", sans-serif',
+            'impact': 'Impact, "Franklin Gothic Bold", sans-serif',
+            'arial-black': '"Arial Black", sans-serif',
+            'comic-sans': '"Comic Sans MS", cursive',
+            'times': '"Times New Roman", serif',
+            'palatino': '"Palatino Linotype", serif',
+            'brush-script': '"Brush Script MT", cursive',
+            'bebas': '"Bebas Neue", Impact, sans-serif',
+            'oswald': '"Oswald", Impact, sans-serif',
+            'anton': '"Anton", Impact, sans-serif',
+            'roboto-condensed': '"Roboto Condensed", sans-serif',
+            'poppins': '"Poppins", sans-serif',
+            'ubuntu': '"Ubuntu", sans-serif',
+            'roboto': '"Roboto", sans-serif',
+            'orbitron': '"Orbitron", monospace',
+            'roboto-mono': '"Roboto Mono", monospace',
+            'dancing-script': '"Dancing Script", cursive',
+            'playfair': '"Playfair Display", serif',
+            'roboto-slab': '"Roboto Slab", serif',
+            'inter': '"Inter", system-ui, -apple-system, sans-serif',
+            'open-sans': '"Open Sans", system-ui, -apple-system, sans-serif',
+            'montserrat': '"Montserrat", system-ui, -apple-system, sans-serif'
+          };
+          return fonts[fontKey] || 'inherit';
+        }
+        
+        function getButtonColor(config) {
+          const themeColors = {
+            'urgent-red': 'fbbf24',
+            'professional-blue': '60a5fa',
+            'success-green': '34d399',
+            'premium-black': 'fbbf24',
+            'purple-glow': 'd2b7f0',
+            'pastel-gradient': 'f78fb3',
+            'minimal-light': '007bff',
+            'minty-fresh': '00b894',
+            'urgent-dark': 'FF5E57',
+            'ocean-blue': '4facfe',
+            'sunset-orange': 'ff6b6b',
+            'neon-cyber': 'ff0080',
+            'golden-luxury': '8b4513',
+            'forest-green': '2d5a27',
+            'rose-gold': 'e91e63',
+            'midnight-blue': '4a90e2',
+            'neon-runner': 'ff0080',
+            'fire-scroll': 'ffa502',
+            'galaxy-drift': 'a8edea',
+            'retro-wave': 'ffbe0b',
+            'ocean-wave': '90e0ef',
+            'sunset-flow': 'f8b500',
+            'cyber-pulse': 'ff073a',
+            'emerald-stream': '88d8c0',
+            'cosmic-purple': 'e0e7ff'
+          };
+          return themeColors[config.template] || config.timerColor;
+        }
+        
+        // Insert countdown bar and adjust body padding
+        document.body.insertBefore(countdownBar, document.body.firstChild);
+        
+        const barHeight = parseInt(config.barHeight) + 36;
+        const currentPadding = parseInt(document.body.style.paddingTop) || 0;
+        document.body.style.paddingTop = (currentPadding + barHeight) + 'px';
+        
+        // Add CSS animations
+        if (!document.getElementById('countdown-bar-animations-{{ block.id }}')) {
+          const style = document.createElement('style');
+          style.id = 'countdown-bar-animations-{{ block.id }}';
+          style.textContent = `
+            @keyframes countdownPulse {
+              from {
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+                transform: scale(1);
+              }
+              to {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), 0 0 15px rgba(255, 255, 255, 0.1);
+                transform: scale(1.005);
+              }
+            }
+            
+            @keyframes countdownSlide {
+              from { 
+                transform: translateY(-100%);
+                opacity: 0;
+              }
+              to { 
+                transform: translateY(0);
+                opacity: 1;
+              }
+            }
+            
+            @media (max-width: 768px) {
+              [data-countdown-bar] div {
+                gap: 12px !important;
+                flex-wrap: wrap !important;
+              }
+              
+              [data-countdown-bar] span {
+                font-size: 14px !important;
+              }
+            }
+            
+            @media (max-width: 480px) {
+              [data-countdown-bar] div {
+                flex-direction: column !important;
+                gap: 8px !important;
+              }
+            }
+          `;
+          document.head.appendChild(style);
+        }
+        
+        updateTimer();
+        const timerInterval = setInterval(updateTimer, 1000);
+        
+        // Clean up interval when page unloads
+        window.addEventListener('beforeunload', () => {
+          clearInterval(timerInterval);
+        });
+        
+      })();
+    </script>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Countdown Bar",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "timer_bar_id",
+      "label": "Timer Bar ID",
+      "info": "Paste the Timer Bar ID from your countdown timer bar app",
+      "placeholder": "bar_1234567890_abc123"
+    }
+  ]
+}
+{% endschema %}

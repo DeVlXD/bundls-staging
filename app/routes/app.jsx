@@ -31,8 +31,17 @@ export default function App() {
             Home
           </Link>
           <Link to="/app/pricing">Pricing</Link>
+          <Link to="/app/upgrade">Upgrade</Link>
           <Link to="/app/analytics">Analytics</Link>
+          <Link to="/app/discounts">Discounts</Link>
           <Link to="/app/timers">Tickers</Link>
+          <Link to="/app/onboarding">Onboarding</Link>
+          <Link to="/app/webhook-test">Webhook Test</Link>
+          <Link to="/app/api-testing">API Testing</Link>
+          <Link to="/app/test-metafields">test metafields</Link>
+          <Link to="/app/cleanup">cleanup</Link>
+          <Link to="/app/cleanup-now">cleanup NOW</Link>
+          <Link to="/app/subscription">subscription</Link>
         </ui-nav-menu>
         <Outlet />
       </DiscountProvider>

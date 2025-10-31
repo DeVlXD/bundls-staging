@@ -1,0 +1,407 @@
+{% assign timer_id = block.settings.timer_id %}
+
+{% if timer_id != blank %}
+  {% assign timer_config = shop.metafields.countdown_timers[timer_id] %}
+{% endif %}
+
+{% if timer_config %}
+  <div
+    id="countdown-timer-{{ block.id }}"
+    data-config="{{ timer_config | escape }}"
+    data-timer-id="{{ timer_id | escape }}"
+    data-block-id="{{ block.id }}"
+  >
+    <script>
+      (function () {
+        const configElement = document.getElementById('countdown-timer-{{ block.id }}');
+        const config = JSON.parse(configElement.dataset.config);
+        const timerId = configElement.dataset.timerId;
+
+        console.log('🎯 Timer ID:', timerId);
+        console.log('⚙️ Timer config loaded:', config);
+
+        // Check if timer should be shown based on scheduled start
+        function shouldShowTimer() {
+          if (config.timerStarts === 'scheduled') {
+            const scheduledStartDate = config.scheduledStartDate || '2025-06-10';
+            const scheduledStartHour = config.scheduledStartHour || '12';
+            const scheduledStartMinute = config.scheduledStartMinute || '00';
+            const scheduledStartAmPm = config.scheduledStartAmPm || 'PM';
+
+            const startDate = new Date(
+              scheduledStartDate +
+                'T' +
+                scheduledStartHour.padStart(2, '0') +
+                ':' +
+                scheduledStartMinute.padStart(2, '0') +
+                ':00'
+            );
+
+            // Adjust for AM/PM
+            if (scheduledStartAmPm === 'PM' && parseInt(scheduledStartHour, 10) !== 12) {
+              startDate.setHours(startDate.getHours() + 12);
+            } else if (scheduledStartAmPm === 'AM' && parseInt(scheduledStartHour, 10) === 12) {
+              startDate.setHours(0);
+            }
+
+            const now = new Date();
+            return now >= startDate;
+          }
+
+          // If not scheduled, always show
+          return true;
+        }
+
+        // If timer shouldn't be shown yet, don't render anything
+        if (!shouldShowTimer()) {
+          configElement.style.display = 'none';
+          return;
+        }
+
+        // Helper function to get font family value
+        function getFontFamilyValue(fontKey) {
+          switch (fontKey) {
+            case 'system-ui':
+              return 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            case 'inter':
+              return '"Inter", system-ui, -apple-system, sans-serif';
+            case 'helvetica':
+              return '"Helvetica Neue", Helvetica, Arial, sans-serif';
+            case 'roboto':
+              return '"Roboto", system-ui, -apple-system, sans-serif';
+            case 'open-sans':
+              return '"Open Sans", system-ui, -apple-system, sans-serif';
+            case 'poppins':
+              return '"Poppins", system-ui, -apple-system, sans-serif';
+            case 'montserrat':
+              return '"Montserrat", system-ui, -apple-system, sans-serif';
+            case 'theme':
+            default:
+              return 'inherit';
+          }
+        }
+
+        // Create the timer container with all styling
+        const timerContainer = document.createElement('div');
+        timerContainer.setAttribute('data-timer-id', timerId);
+
+        // Apply card styling
+        let cardStyle = {
+          borderRadius: (config.borderRadius || '8') + 'px',
+          border:
+            config.borderSize !== '0' && config.borderSize
+              ? config.borderSize + 'px solid #' + config.borderColor
+              : 'none',
+          padding: (config.insideTopSpacing || '30') + 'px 40px ' + (config.insideBottomSpacing || '30') + 'px 40px',
+          margin: (config.outsideTopSpacing || '20') + 'px 0 ' + (config.outsideBottomSpacing || '20') + 'px 0',
+          textAlign: 'center',
+          fontFamily: getFontFamilyValue(config.fontFamily || 'system-ui'),
+        };
+
+        // Apply background styling
+        if (config.cardType === 'single-color') {
+          cardStyle.backgroundColor = '#' + (config.backgroundColor || 'e3e3e3');
+        } else if (config.cardType === 'gradient') {
+          cardStyle.background =
+            'linear-gradient(' +
+            (config.gradientAngle || '45') +
+            'deg, #' +
+            (config.firstGradientColor || 'DDDDDD') +
+            ', #' +
+            (config.secondGradientColor || 'FFFFFF') +
+            ')';
+        }
+
+        // Apply styles to container
+        Object.assign(timerContainer.style, cardStyle);
+
+        // Create title element with spacing
+        const titleElement = document.createElement('h2');
+        titleElement.textContent = config.title || 'Hurry up!';
+        titleElement.style.fontSize = (config.titleSize || '28') + 'px';
+        titleElement.style.color = '#' + (config.titleColor || '202223');
+        titleElement.style.fontFamily = getFontFamilyValue(config.fontFamily || 'system-ui');
+        titleElement.style.margin = '0 0 ' + (config.headingBottomSpacing || '12') + 'px 0';
+        titleElement.style.lineHeight = '1.2';
+        titleElement.style.fontWeight = 'bold';
+
+        // Create subheading element with spacing
+        const subheadingElement = document.createElement('p');
+        subheadingElement.textContent = config.subheading || 'Sale ends in:';
+        subheadingElement.style.fontSize = (config.subheadingSize || '16') + 'px';
+        subheadingElement.style.color = '#' + (config.subheadingColor || '202223');
+        subheadingElement.style.fontFamily = getFontFamilyValue(config.fontFamily || 'system-ui');
+        subheadingElement.style.lineHeight = '1.3';
+        subheadingElement.style.margin = '0 0 ' + (config.subheadingBottomSpacing || '16') + 'px 0';
+
+        // Create timer display with flex layout matching preview
+        const timerDisplayWrapper = document.createElement('div');
+        timerDisplayWrapper.style.display = 'flex';
+        timerDisplayWrapper.style.justifyContent = 'center';
+        timerDisplayWrapper.style.marginBottom = (config.timerBottomSpacing || '0') + 'px';
+
+        // Create wrapper for unified background
+        const timerBackgroundWrapper = document.createElement('div');
+        timerBackgroundWrapper.style.display = 'inline-block';
+
+        // Check if number box is enabled
+        const showNumberBox = config.showNumberBox !== undefined ? config.showNumberBox : true;
+
+        // Apply unified background if enabled
+        if (showNumberBox) {
+          const boxColor = config.numberBoxColor || '000000';
+          const boxOpacity = config.numberBoxOpacity || '15';
+          const r = parseInt(boxColor.substring(0, 2), 16);
+          const g = parseInt(boxColor.substring(2, 4), 16);
+          const b = parseInt(boxColor.substring(4, 6), 16);
+          const opacity = parseInt(boxOpacity) / 100;
+          
+          timerBackgroundWrapper.style.background = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + opacity + ')';
+          timerBackgroundWrapper.style.padding = '12px 20px';
+          timerBackgroundWrapper.style.borderRadius = (config.numberBoxRadius || '6') + 'px';
+        }
+
+        // Create inner container for timer units with element gap
+        const timerDisplay = document.createElement('div');
+        timerDisplay.style.display = 'flex';
+        timerDisplay.style.justifyContent = 'center';
+        timerDisplay.style.alignItems = 'baseline';
+        timerDisplay.style.gap = (config.elementGap || '8') + 'px';
+        timerDisplay.style.fontFamily = getFontFamilyValue(config.fontFamily || 'system-ui');
+
+        // Get timer labels with defaults
+        const defaultLabels = { days: 'Days', hours: 'Hrs', minutes: 'Mins', seconds: 'Secs' };
+        const timerLabels = config.timerLabels || defaultLabels;
+
+        // Create time units with labels (Days, Hours, Minutes, Seconds)
+        const timeUnits = ['days', 'hours', 'minutes', 'seconds'];
+        const timeElements = {};
+
+        timeUnits.forEach((unit, index) => {
+          // Create container for each time unit
+          const unitContainer = document.createElement('div');
+          unitContainer.style.textAlign = 'center';
+          
+          // Create number display
+          const numberElement = document.createElement('div');
+          numberElement.style.fontSize = (config.timerSize || '40') + 'px';
+          numberElement.style.fontWeight = 'bold';
+          numberElement.style.color = '#' + (config.timerColor || '202223');
+          numberElement.style.letterSpacing = '2px';
+          numberElement.style.lineHeight = '1.2';
+          numberElement.style.marginBottom = '4px';
+          numberElement.textContent = '00';
+          
+          // Create label
+          const labelElement = document.createElement('div');
+          labelElement.style.fontSize = (config.legendSize || '14') + 'px';
+          labelElement.style.color = '#' + (config.legendColor || '6d7175');
+          labelElement.style.fontWeight = '500';
+          labelElement.style.textTransform = 'uppercase';
+          labelElement.style.letterSpacing = '1px';
+          labelElement.textContent = timerLabels[unit] || defaultLabels[unit];
+          
+          unitContainer.appendChild(numberElement);
+          unitContainer.appendChild(labelElement);
+          
+          timeElements[unit] = numberElement;
+          timerDisplay.appendChild(unitContainer);
+          
+          // Add colon separator between units (but not after seconds)
+          if (index < timeUnits.length - 1) {
+            const colonElement = document.createElement('div');
+            colonElement.style.fontSize = (config.timerSize || '40') + 'px';
+            colonElement.style.fontWeight = 'bold';
+            colonElement.style.color = '#' + (config.timerColor || '202223');
+            colonElement.style.lineHeight = '1.2';
+            colonElement.style.paddingBottom = (parseInt(config.legendSize || '14') + 4) + 'px';
+            colonElement.textContent = ':';
+            timerDisplay.appendChild(colonElement);
+          }
+        });
+
+        // Assemble timer display with wrapper structure
+        timerBackgroundWrapper.appendChild(timerDisplay);
+        timerDisplayWrapper.appendChild(timerBackgroundWrapper);
+
+        // Assemble the timer
+        timerContainer.appendChild(titleElement);
+        timerContainer.appendChild(subheadingElement);
+        timerContainer.appendChild(timerDisplayWrapper);
+
+        // Replace the original element with our styled timer
+        configElement.innerHTML = '';
+        configElement.appendChild(timerContainer);
+
+        // Track if timer has expired
+        let hasExpired = false;
+
+        // Function to show expired message
+        function showExpiredMessage() {
+          if (config.onceEnds === 'expired') {
+            // Hide title and subheading elements
+            titleElement.style.display = 'none';
+            subheadingElement.style.display = 'none';
+
+            // Replace timer display with expired message
+            timerDisplay.innerHTML = '';
+            timerDisplay.style.display = 'block';
+            timerDisplay.style.fontSize = (config.titleSize || '28') + 'px';
+            timerDisplay.style.fontWeight = 'bold';
+            timerDisplay.style.color = '#' + (config.titleColor || '202223');
+            timerDisplay.style.letterSpacing = 'normal';
+            timerDisplay.style.textAlign = 'center';
+            timerDisplay.textContent = config.expiredMessage || 'This offer has expired';
+          } else if (config.onceEnds === 'unpublish') {
+            // Hide the entire timer
+            configElement.style.display = 'none';
+          }
+        }
+
+        // Timer calculation function
+        function calculateTimeLeft() {
+          if (config.timerType === 'fixed') {
+            const totalSeconds = parseInt(config.fixedMinutes || '30', 10) * 60;
+
+            // Get or create start time for this session
+            const storageKey = 'countdown_timer_' + timerId + '_start';
+            let startTime = localStorage.getItem(storageKey);
+
+            if (!startTime) {
+              // First time seeing this timer - record start time
+              startTime = new Date().getTime();
+              localStorage.setItem(storageKey, startTime.toString());
+            } else {
+              startTime = parseInt(startTime, 10);
+            }
+
+            const now = new Date().getTime();
+            const secondsElapsed = Math.floor((now - startTime) / 1000);
+            const remainingSeconds = totalSeconds - secondsElapsed;
+
+            if (remainingSeconds > 0) {
+              const days = Math.floor(remainingSeconds / (60 * 60 * 24));
+              const hours = Math.floor((remainingSeconds % (60 * 60 * 24)) / (60 * 60));
+              const minutes = Math.floor((remainingSeconds % (60 * 60)) / 60);
+              const seconds = remainingSeconds % 60;
+
+              return {
+                days: days.toString().padStart(2, '0'),
+                hours: hours.toString().padStart(2, '0'),
+                minutes: minutes.toString().padStart(2, '0'),
+                seconds: seconds.toString().padStart(2, '0'),
+                isExpired: false,
+              };
+            } else {
+              // Timer has expired
+              return {
+                days: '00',
+                hours: '00',
+                minutes: '00',
+                seconds: '00',
+                isExpired: true,
+              };
+            }
+          } else if (config.timerType === 'countdown') {
+            const endDate = config.endDate || '2025-06-25';
+            const hour = config.hour || '12';
+            const minute = config.minute || '00';
+            const amPm = config.amPm || 'PM';
+
+            const targetDate = new Date(endDate + 'T' + hour.padStart(2, '0') + ':' + minute.padStart(2, '0') + ':00');
+
+            // Adjust for AM/PM
+            if (amPm === 'PM' && parseInt(hour, 10) !== 12) {
+              targetDate.setHours(targetDate.getHours() + 12);
+            } else if (amPm === 'AM' && parseInt(hour, 10) === 12) {
+              targetDate.setHours(0);
+            }
+
+            const now = new Date();
+            const difference = targetDate.getTime() - now.getTime();
+
+            if (difference > 0) {
+              const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+              const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+              const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+              const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+              return {
+                days: days.toString().padStart(2, '0'),
+                hours: hours.toString().padStart(2, '0'),
+                minutes: minutes.toString().padStart(2, '0'),
+                seconds: seconds.toString().padStart(2, '0'),
+                isExpired: false,
+              };
+            }
+          }
+
+          return {
+            days: '00',
+            hours: '00',
+            minutes: '00',
+            seconds: '00',
+            isExpired: true,
+          };
+        }
+
+        // Update timer display
+        function updateTimer() {
+          const timeLeft = calculateTimeLeft();
+
+          if (timeLeft.isExpired && !hasExpired) {
+            hasExpired = true;
+            showExpiredMessage();
+          } else if (!timeLeft.isExpired) {
+            // Update each time unit separately
+            timeElements.days.textContent = timeLeft.days;
+            timeElements.hours.textContent = timeLeft.hours;
+            timeElements.minutes.textContent = timeLeft.minutes;
+            timeElements.seconds.textContent = timeLeft.seconds;
+          }
+        }
+
+        // Start the timer
+        updateTimer(); // Initial update
+        const timerInterval = setInterval(updateTimer, 1000); // Update every second
+
+        // Clean up interval if timer becomes hidden
+        if (window.addEventListener) {
+          window.addEventListener('beforeunload', function () {
+            clearInterval(timerInterval);
+          });
+        }
+      })();
+    </script>
+  </div>
+{% else %}
+  <div style="padding: 20px; text-align: center; background: #f0f0f0; border-radius: 4px; border: 2px dashed #ccc;">
+    {% if timer_id == blank %}
+      <h3>⚙️ Setup Required</h3>
+      <p>Please enter your <strong>Timer ID</strong> in the block settings above.</p>
+      <p style="font-size: 12px; color: #666;">Get your Timer ID from the countdown timer app.</p>
+    {% else %}
+      <h3>❌ Timer Not Found</h3>
+      <p>
+        Timer ID "<strong>{{ timer_id }}</strong>" not found.
+      </p>
+      <p>Please check that the timer was saved correctly.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "timer_id",
+      "label": "Timer ID",
+      "info": "Paste the Timer ID from your countdown timer app",
+      "placeholder": "timer_1234567890_abc123"
+    }
+  ]
+}
+{% endschema %}

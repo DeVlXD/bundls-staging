@@ -1,0 +1,407 @@
+{% comment %}Bundle Offer - DEBUG VERSION{% endcomment %}
+
+{% liquid
+  assign theme_preset = block.settings.theme_preset | default: 'minimal_white'
+  
+  if theme_preset == 'custom'
+    assign bg = block.settings.bg_color
+    assign border = block.settings.border_color
+    assign heading = block.settings.heading_color
+    assign text = block.settings.text_color
+    assign card_bg = block.settings.card_bg_color
+    assign card_border = block.settings.card_border_color
+    assign accent = block.settings.accent_color
+    assign discount = block.settings.discount_color
+    assign price = block.settings.price_color
+    assign btn_bg = block.settings.button_bg_color
+    assign btn_text = block.settings.button_text_color
+    assign badge_text = block.settings.badge_text_color
+  elsif theme_preset == 'ocean_blue'
+    assign bg = '#eff6ff'
+    assign border = '#bfdbfe'
+    assign heading = '#1e40af'
+    assign text = '#3b82f6'
+    assign card_bg = '#ffffff'
+    assign card_border = '#bfdbfe'
+    assign accent = '#1e40af'
+    assign discount = '#1d4ed8'
+    assign price = '#1e3a8a'
+    assign btn_bg = '#1e40af'
+    assign btn_text = '#ffffff'
+    assign badge_text = '#ffffff'
+  elsif theme_preset == 'rosy_red'
+    assign bg = '#fef2f2'
+    assign border = '#fecdd3'
+    assign heading = '#be123c'
+    assign text = '#e11d48'
+    assign card_bg = '#ffffff'
+    assign card_border = '#fecdd3'
+    assign accent = '#be123c'
+    assign discount = '#be185d'
+    assign price = '#9f1239'
+    assign btn_bg = '#be123c'
+    assign btn_text = '#ffffff'
+    assign badge_text = '#ffffff'
+  elsif theme_preset == 'minty_green'
+    assign bg = '#ecfdf5'
+    assign border = '#a7f3d0'
+    assign heading = '#047857'
+    assign text = '#10b981'
+    assign card_bg = '#ffffff'
+    assign card_border = '#a7f3d0'
+    assign accent = '#047857'
+    assign discount = '#059669'
+    assign price = '#065f46'
+    assign btn_bg = '#047857'
+    assign btn_text = '#ffffff'
+    assign badge_text = '#ffffff'
+  elsif theme_preset == 'sunset_orange'
+    assign bg = '#fff7ed'
+    assign border = '#fed7aa'
+    assign heading = '#c2410c'
+    assign text = '#f97316'
+    assign card_bg = '#ffffff'
+    assign card_border = '#fed7aa'
+    assign accent = '#c2410c'
+    assign discount = '#ea580c'
+    assign price = '#9a3412'
+    assign btn_bg = '#c2410c'
+    assign btn_text = '#ffffff'
+    assign badge_text = '#ffffff'
+  elsif theme_preset == 'violet_purple'
+    assign bg = '#f5f3ff'
+    assign border = '#ddd6fe'
+    assign heading = '#6d28d9'
+    assign text = '#8b5cf6'
+    assign card_bg = '#ffffff'
+    assign card_border = '#ddd6fe'
+    assign accent = '#6d28d9'
+    assign discount = '#7c3aed'
+    assign price = '#5b21b6'
+    assign btn_bg = '#6d28d9'
+    assign btn_text = '#ffffff'
+    assign badge_text = '#ffffff'
+  elsif theme_preset == 'minimal_white'
+    assign bg = '#ffffff'
+    assign border = '#e0e0e0'
+    assign heading = '#2c3e50'
+    assign text = '#5a6c7d'
+    assign card_bg = '#f8f9fa'
+    assign card_border = '#d1d5db'
+    assign accent = '#00bcd4'
+    assign discount = '#00897b'
+    assign price = '#1e293b'
+    assign btn_bg = '#00bcd4'
+    assign btn_text = '#ffffff'
+    assign badge_text = '#ffffff'
+  elsif theme_preset == 'midnight_dark'
+    assign bg = '#1f2937'
+    assign border = '#374151'
+    assign heading = '#f9fafb'
+    assign text = '#d1d5db'
+    assign card_bg = '#111827'
+    assign card_border = '#4b5563'
+    assign accent = '#10b981'
+    assign discount = '#10b981'
+    assign price = '#f9fafb'
+    assign btn_bg = '#10b981'
+    assign btn_text = '#111827'
+    assign badge_text = '#111827'
+  endif
+%}
+
+<div class="bundle-container" data-bundle-block id="bundle-{{block.id}}">
+  <style>
+    #bundle-{{block.id}} {
+      --bg: {{bg}};
+      --border: {{border}};
+      --heading: {{heading}};
+      --text: {{text}};
+      --card-bg: {{card_bg}};
+      --card-border: {{card_border}};
+      --accent: {{accent}};
+      --discount: {{discount}};
+      --price: {{price}};
+      --btn-bg: {{btn_bg}};
+      --btn-text: {{btn_text}};
+      --badge-text: {{badge_text}};
+    }
+    #bundle-{{block.id}} .bundle-container {
+      max-width: 100%; margin: 20px 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    #bundle-{{block.id}} .bundle-widget {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    #bundle-{{block.id}} .bundle-header { margin-bottom: 16px; }
+    #bundle-{{block.id}} .bundle-badge {
+      display: inline-block; background: var(--accent); color: var(--badge-text) !important;
+      padding: 4px 12px; border-radius: 12px; font-size: 11px;
+      font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+    #bundle-{{block.id}} .bundle-title {
+      font-size: 16px; font-weight: 700; color: var(--heading); margin: 0; line-height: 1.4;
+    }
+    #bundle-{{block.id}} .bundle-products {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;
+    }
+    #bundle-{{block.id}} .bundle-product {
+      display: flex; align-items: center; gap: 12px; padding: 14px;
+      background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 6px;
+      transition: all 0.2s;
+    }
+    #bundle-{{block.id}} .bundle-product:hover {
+      border-color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    #bundle-{{block.id}} .bundle-img {
+      width: 60px; height: 60px; border-radius: 6px; object-fit: cover;
+      background: #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    #bundle-{{block.id}} .bundle-details { flex: 1; }
+    #bundle-{{block.id}} .bundle-product-title {
+      font-size: 14px; font-weight: 700; color: var(--heading);
+      margin: 0 0 4px; line-height: 1.3;
+    }
+    #bundle-{{block.id}} .bundle-prices { display: flex; align-items: center; gap: 8px; }
+    #bundle-{{block.id}} .bundle-price { font-size: 15px; font-weight: 700; color: var(--price); }
+    #bundle-{{block.id}} .bundle-compare { font-size: 13px; color: var(--text); text-decoration: line-through; }
+    #bundle-{{block.id}} .bundle-divider {
+      display: flex; align-items: center; justify-content: center; margin: 6px 0;
+    }
+    #bundle-{{block.id}} .bundle-plus {
+      width: 28px; height: 28px; background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--badge-text) !important; font-weight: 700; font-size: 16px;
+    }
+    #bundle-{{block.id}} .bundle-summary {
+      background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 6px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    #bundle-{{block.id}} .bundle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 13px;
+    }
+    #bundle-{{block.id}} .bundle-row:last-child {
+      margin-bottom: 0; padding-top: 10px; border-top: 1px solid var(--card-border);
+    }
+    #bundle-{{block.id}} .bundle-label { color: var(--text); font-weight: 500; }
+    #bundle-{{block.id}} .bundle-value { color: var(--heading); font-weight: 600; }
+    #bundle-{{block.id}} .bundle-discount { color: var(--discount); font-weight: 700; }
+    #bundle-{{block.id}} .bundle-savings {
+      display: inline-block; background: var(--discount); color: var(--badge-text) !important;
+      padding: 2px 8px; border-radius: 10px; font-size: 11px;
+      font-weight: 600; margin-left: 6px;
+    }
+    #bundle-{{block.id}} .bundle-total-label { font-size: 14px; font-weight: 700; color: var(--heading); }
+    #bundle-{{block.id}} .bundle-total-value { font-size: 18px; font-weight: 700; color: var(--price); }
+    #bundle-{{block.id}} .bundle-total-compare {
+      font-size: 14px; color: var(--text); text-decoration: line-through; margin-left: 8px;
+    }
+    #bundle-{{block.id}} .bundle-btn {
+      width: 100%; background: var(--btn-bg); color: var(--btn-text); border: none;
+      border-radius: 6px; padding: 14px 20px; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    #bundle-{{block.id}} .bundle-btn:hover {
+      opacity: 0.9; transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    #bundle-{{block.id}} .bundle-btn:active { transform: translateY(0); }
+    @media (max-width: 640px) {
+      #bundle-{{block.id}} .bundle-widget { padding: 16px; }
+      #bundle-{{block.id}} .bundle-img { width: 50px; height: 50px; }
+      #bundle-{{block.id}} .bundle-product-title { font-size: 13px; }
+    }
+  </style>
+
+  <div class="bundle-widget">
+    {% if block.settings.product_1_handle != blank %}
+      {% assign p1 = all_products[block.settings.product_1_handle] %}
+    {% endif %}
+    {% if block.settings.product_2_handle != blank %}
+      {% assign p2 = all_products[block.settings.product_2_handle] %}
+    {% endif %}
+    
+    <div class="bundle-header">
+      <span class="bundle-badge" style="background: {{accent}} !important; color: {{badge_text}} !important;">🔥 BUNDLE & SAVE</span>
+      <h2 class="bundle-title">{{ block.settings.bundle_title | default: "Complete Your Bundle" }}</h2>
+    </div>
+
+    <div class="bundle-products">
+      {% if p1 %}
+        <div class="bundle-product">
+          {% if p1.featured_image %}
+            <img src="{{ p1.featured_image | img_url: '120x120', crop: 'center' }}" 
+                 alt="{{ p1.title }}" class="bundle-img" loading="lazy">
+          {% else %}
+            <div class="bundle-img"></div>
+          {% endif %}
+          <div class="bundle-details">
+            <h3 class="bundle-product-title">{{ p1.title }}</h3>
+            <div class="bundle-prices">
+              <span class="bundle-price">{{ p1.price | money }}</span>
+              {% if p1.compare_at_price > p1.price %}
+                <span class="bundle-compare">{{ p1.compare_at_price | money }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="bundle-divider">
+          <div class="bundle-plus" style="background: {{accent}} !important; color: {{badge_text}} !important;">+</div>
+        </div>
+      {% endif %}
+
+      {% if p2 %}
+        <div class="bundle-product">
+          {% if p2.featured_image %}
+            <img src="{{ p2.featured_image | img_url: '120x120', crop: 'center' }}" 
+                 alt="{{ p2.title }}" class="bundle-img" loading="lazy">
+          {% else %}
+            <div class="bundle-img"></div>
+          {% endif %}
+          <div class="bundle-details">
+            <h3 class="bundle-product-title">{{ p2.title }}</h3>
+            <div class="bundle-prices">
+              <span class="bundle-price">{{ p2.price | money }}</span>
+              {% if p2.compare_at_price > p2.price %}
+                <span class="bundle-compare">{{ p2.compare_at_price | money }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+      
+      {% unless p1 and p2 %}
+        <p style="color: var(--text); font-size: 13px;">Please enter product handles for both products.</p>
+      {% endunless %}
+    </div>
+
+    {% if p1 and p2 %}
+      {% assign orig = p1.price | plus: p2.price %}
+      {% assign disc_amt = block.settings.discount_amount | default: 0 %}
+      {% assign disc_type = block.settings.discount_type | default: "fixed" %}
+      
+      {% if disc_type == "percentage" %}
+        {% assign disc_val = orig | times: disc_amt | divided_by: 100.0 %}
+      {% else %}
+        {% assign disc_val = disc_amt | times: 100 %}
+      {% endif %}
+      
+      {% assign total = orig | minus: disc_val %}
+      {% assign savings = orig | minus: total %}
+
+      <div class="bundle-summary">
+        <div class="bundle-row">
+          <span class="bundle-label">Original Price:</span>
+          <span class="bundle-value">{{ orig | money }}</span>
+        </div>
+        
+        {% if savings > 0 %}
+          <div class="bundle-row">
+            <span class="bundle-label">Bundle Discount:</span>
+            <span class="bundle-discount">
+              -{{ savings | money }}
+              {% if disc_type == "percentage" %}
+                <span class="bundle-savings" style="background: {{discount}} !important; color: {{badge_text}} !important;">{{ disc_amt }}% OFF</span>
+              {% endif %}
+            </span>
+          </div>
+        {% endif %}
+        
+        <div class="bundle-row">
+          <span class="bundle-total-label">Total:</span>
+          <span class="bundle-total-value">
+            {{ total | money }}
+            {% if savings > 0 %}
+              <span class="bundle-total-compare">{{ orig | money }}</span>
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <button class="bundle-btn" data-bundle-cta
+              data-p1="{{ p1.variants.first.id }}"
+              data-p2="{{ p2.variants.first.id }}">
+        {{ block.settings.button_text | default: "GRAB THIS DEAL" }}
+      </button>
+    {% endif %}
+  </div>
+
+  <script>
+  (function() {
+    const btn = document.querySelector('#bundle-{{block.id}} [data-bundle-cta]');
+    if (!btn) return;
+    
+    btn.onclick = function() {
+      const p1 = this.getAttribute('data-p1');
+      const p2 = this.getAttribute('data-p2');
+      
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: [
+            { id: p1, quantity: 1 },
+            { id: p2, quantity: 1 }
+          ]
+        })
+      })
+      .then(r => r.json())
+      .then(() => window.location.href = '/cart')
+      .catch(() => alert('Error adding bundle. Please try again.'));
+    };
+  })();
+  </script>
+</div>
+
+{% schema %}
+{
+  "name": "Bundle Offer",
+  "target": "section",
+  "settings": [
+    {"type": "text", "id": "bundle_title", "label": "Bundle Title", "default": "Complete Your Bundle"},
+    {"type": "text", "id": "product_1_handle", "label": "Product 1 Handle", "info": "Enter the product handle (URL slug)"},
+    {"type": "text", "id": "product_2_handle", "label": "Product 2 Handle", "info": "Enter the product handle (URL slug)"},
+    {"type": "select", "id": "discount_type", "label": "Discount Type",
+      "options": [
+        {"value": "fixed", "label": "Fixed Amount"},
+        {"value": "percentage", "label": "Percentage"}
+      ],
+      "default": "fixed"
+    },
+    {"type": "number", "id": "discount_amount", "label": "Discount Amount", "default": 5},
+    {"type": "text", "id": "button_text", "label": "Button Text", "default": "Grab This Deal"},
+    {"type": "header", "content": "Theme & Style"},
+    {"type": "select", "id": "theme_preset", "label": "Theme Preset",
+      "options": [
+        {"value": "custom", "label": "Custom Colors"},
+        {"value": "ocean_blue", "label": "Ocean Blue"},
+        {"value": "rosy_red", "label": "Rosy Red"},
+        {"value": "minty_green", "label": "Minty Green"},
+        {"value": "sunset_orange", "label": "Sunset Orange"},
+        {"value": "violet_purple", "label": "Violet Purple"},
+        {"value": "minimal_white", "label": "Minimal White"},
+        {"value": "midnight_dark", "label": "Midnight Dark"}
+      ],
+      "default": "minimal_white",
+      "info": "Choose a preset theme or select Custom Colors"
+    },
+    {"type": "header", "content": "Custom Colors"},
+    {"type": "color", "id": "bg_color", "label": "Background Color", "default": "#ffffff"},
+    {"type": "color", "id": "border_color", "label": "Border Color", "default": "#e0e0e0"},
+    {"type": "color", "id": "heading_color", "label": "Heading Color", "default": "#2c3e50"},
+    {"type": "color", "id": "text_color", "label": "Text Color", "default": "#5a6c7d"},
+    {"type": "color", "id": "card_bg_color", "label": "Product Card Background", "default": "#f8f9fa"},
+    {"type": "color", "id": "card_border_color", "label": "Card Border Color", "default": "#d1d5db"},
+    {"type": "color", "id": "accent_color", "label": "Accent Color (Badge/Plus)", "default": "#00bcd4"},
+    {"type": "color", "id": "discount_color", "label": "Discount Color", "default": "#00897b"},
+    {"type": "color", "id": "price_color", "label": "Price Color", "default": "#1e293b"},
+    {"type": "color", "id": "button_bg_color", "label": "Button Background", "default": "#00bcd4"},
+    {"type": "color", "id": "button_text_color", "label": "Button Text Color", "default": "#ffffff"},
+    {"type": "color", "id": "badge_text_color", "label": "Badge & Icon Text Color", "default": "#ffffff", "info": "Text color for badges and plus icon"}
+  ]
+}
+{% endschema %}

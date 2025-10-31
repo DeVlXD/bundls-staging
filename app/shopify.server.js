@@ -8,8 +8,15 @@ import {
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
 
-export const MONTHLY_PLAN = 'Pro plan';
-export const ANNUAL_PLAN = 'Annual subscription';
+// Import plan constants from shared file
+import {
+  MONTHLY_PLAN,
+  ANNUAL_PLAN,
+  PRO_MONTHLY_PLAN,
+  PRO_ANNUAL_PLAN,
+  PREMIUM_MONTHLY_PLAN,
+  PREMIUM_ANNUAL_PLAN
+} from "./planConstants";
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
@@ -19,12 +26,13 @@ const shopify = shopifyApp({
   appUrl: process.env.SHOPIFY_APP_URL || "",
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
-  distribution: AppDistribution.AppStore,
+  distribution: AppDistribution.Public,
   billing: {
+    // Keep existing plans for backward compatibility
     [MONTHLY_PLAN]: {
       lineItems: [
         {
-          amount: 9.99,
+          amount: 19,
           currencyCode: 'USD',
           interval: BillingInterval.Every30Days,
         }
@@ -33,34 +41,49 @@ const shopify = shopifyApp({
     [ANNUAL_PLAN]: {
       lineItems: [
         {
-          amount: 99.99,
+          amount: 199,
           currencyCode: 'USD',
-          interval: BillingInterval.Every12Months,
+          interval: BillingInterval.Annual, // Changed from Every12Months
         }
       ],
     },
-  },
-  webhooks: {
-    APP_UNINSTALLED: {
-      deliveryMethod: "HTTP",
-      callbackUrl: "/webhooks/app-uninstalled",
+    // New Pro plans (replacing the above eventually)
+    [PRO_MONTHLY_PLAN]: {
+      lineItems: [
+        {
+          amount: 19,
+          currencyCode: 'USD',
+          interval: BillingInterval.Every30Days,
+        }
+      ],
     },
-    CUSTOMERS_DATA_REQUEST: {
-      deliveryMethod: "HTTP",
-      callbackUrl: "/webhooks/customers/data-request",
+    [PRO_ANNUAL_PLAN]: {
+      lineItems: [
+        {
+          amount: 199,
+          currencyCode: 'USD',
+          interval: BillingInterval.Annual, // Changed from Every12Months
+        }
+      ],
     },
-    CUSTOMERS_REDACT: {
-      deliveryMethod: "HTTP",
-      callbackUrl: "/webhooks/customers/redact",
+    // New Premium plans
+    [PREMIUM_MONTHLY_PLAN]: {
+      lineItems: [
+        {
+          amount: 19,
+          currencyCode: 'USD',
+          interval: BillingInterval.Every30Days,
+        }
+      ],
     },
-    SHOP_REDACT: {
-      deliveryMethod: "HTTP",
-      callbackUrl: "/webhooks/shop/redact",
-    },
-    
-    ORDERS_CREATE: {
-      deliveryMethod: "HTTP",
-      callbackUrl: "/webhooks/orders-create",
+    [PREMIUM_ANNUAL_PLAN]: {
+      lineItems: [
+        {
+          amount: 199,
+          currencyCode: 'USD',
+          interval: BillingInterval.Annual, // Changed from Every12Months
+        }
+      ],
     },
   },
   future: {
@@ -80,3 +103,13 @@ export const unauthenticated = shopify.unauthenticated;
 export const login = shopify.login;
 export const registerWebhooks = shopify.registerWebhooks;
 export const sessionStorage = shopify.sessionStorage;
+
+// Re-export constants for server-side use
+export {
+  MONTHLY_PLAN,
+  ANNUAL_PLAN,
+  PRO_MONTHLY_PLAN,
+  PRO_ANNUAL_PLAN,
+  PREMIUM_MONTHLY_PLAN,
+  PREMIUM_ANNUAL_PLAN
+} from "./planConstants";

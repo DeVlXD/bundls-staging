@@ -1,97 +1,247 @@
-{% comment %}
-  Volume Discount - Theme App Extension Block
-{% endcomment %}
+{% comment %}Volume Discount - Theme App Extension Block (Shop-only Metafields){% endcomment %}
 
 {% schema %}
-  {
-    "name": "Volume Discount",
-    "target": "section",
-    "settings": [
-      {
-        "type": "color",
-        "id": "background_color",
-        "label": "Background Color",
-        "default": "#e8f5e9"
-      },
-      {
-        "type": "color",
-        "id": "border_color",
-        "label": "Border Color",
-        "default": "#2ecc71"
-      },
-      {
-        "type": "color",
-        "id": "heading_color",
-        "label": "Heading Color",
-        "default": "#27ae60"
-      },
-      {
-        "type": "color",
-        "id": "text_color",
-        "label": "Text Color",
-        "default": "#2c3e50"
-      },
-      {
-        "type": "color",
-        "id": "highlight_color",
-        "label": "Highlight Color (for bold text)",
-        "default": "#16a085"
-      }
-    ]
-  }
-  {% endschema %}
-  
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  
-  {% comment %}
-    Store color settings in variables for easy access
-  {% endcomment %}
-  {%- liquid
-    assign bg_color = block.settings.background_color | default: "#e8f5e9"
-    assign border_color = block.settings.border_color | default: "#2ecc71"
-    assign heading_color = block.settings.heading_color | default: "#27ae60"
-    assign text_color = block.settings.text_color | default: "#2c3e50"
-    assign highlight_color = block.settings.highlight_color | default: "#16a085"
-  -%}
-  
-  <div id="volume-discount-container-{{ block.id }}">
-    <div class="volume-discount-block volume-block-{{ block.id }}">
-      <h3>Buy More, Save More!</h3>
-      <p>Buy <strong>4</strong> or more items and get <strong>20% off</strong>!</p>
+{
+  "name": "Volume Discount",
+  "target": "section",
+  "settings": [
+    {"type": "checkbox", "id": "show_preview", "label": "Show Preview (Theme Editor)", "default": true, "info": "Always show the block in theme editor for testing"},
+    {"type": "text", "id": "discount_id", "label": "Discount ID", "default": "volume-default"},
+    {"type": "select", "id": "theme_preset", "label": "Theme Preset", "options": [
+      {"value": "custom", "label": "Custom Colors"}, {"value": "ocean_blue", "label": "Ocean Blue"},
+      {"value": "rosy_red", "label": "Rosy Red"}, {"value": "minty_green", "label": "Minty Green"},
+      {"value": "sunset_orange", "label": "Sunset Orange"}, {"value": "violet_purple", "label": "Violet Purple"},
+      {"value": "minimal_white", "label": "Minimal White"}, {"value": "midnight_dark", "label": "Midnight Dark"}
+    ], "default": "minimal_white", "info": "Choose a preset theme or select Custom Colors to use the color options below"},
+    {"type": "range", "id": "widget_border_radius", "label": "Widget Border Radius", "min": 0, "max": 24, "step": 2, "default": 8, "unit": "px"},
+    {"type": "range", "id": "card_border_radius", "label": "Tier Card Border Radius", "min": 0, "max": 16, "step": 2, "default": 6, "unit": "px"},
+    {"type": "header", "content": "Typography Settings"},
+    {"type": "select", "id": "font_family", "label": "Font Family", "options": [
+      {"value": "system", "label": "System Default"}, {"value": "arial", "label": "Arial"},
+      {"value": "helvetica", "label": "Helvetica"}, {"value": "georgia", "label": "Georgia"},
+      {"value": "times", "label": "Times New Roman"}, {"value": "courier", "label": "Courier"},
+      {"value": "verdana", "label": "Verdana"}, {"value": "trebuchet", "label": "Trebuchet MS"},
+      {"value": "palatino", "label": "Palatino"}
+    ], "default": "system"},
+    {"type": "range", "id": "heading_font_size", "label": "Heading Font Size", "min": 12, "max": 24, "step": 1, "default": 16, "unit": "px"},
+    {"type": "select", "id": "heading_font_weight", "label": "Heading Font Weight", "options": [
+      {"value": "400", "label": "Normal"}, {"value": "500", "label": "Medium"},
+      {"value": "600", "label": "Semi Bold"}, {"value": "700", "label": "Bold"}
+    ], "default": "600"},
+    {"type": "range", "id": "body_font_size", "label": "Body Font Size", "min": 11, "max": 18, "step": 1, "default": 13, "unit": "px"},
+    {"type": "select", "id": "body_font_weight", "label": "Body Font Weight", "options": [
+      {"value": "300", "label": "Light"}, {"value": "400", "label": "Normal"}, {"value": "500", "label": "Medium"}
+    ], "default": "400"},
+    {"type": "header", "content": "Custom Colors"},
+    {"type": "color", "id": "background_color", "label": "Background Color", "default": "#ffffff"},
+    {"type": "color", "id": "border_color", "label": "Border Color", "default": "#e0e0e0"},
+    {"type": "color", "id": "heading_color", "label": "Heading Color", "default": "#2c3e50"},
+    {"type": "color", "id": "text_color", "label": "Text Color", "default": "#5a6c7d"},
+    {"type": "color", "id": "card_bg_color", "label": "Tier Card Background", "default": "#f8f9fa"},
+    {"type": "color", "id": "card_active_bg", "label": "Active Card Background", "default": "#e0f2f7"},
+    {"type": "color", "id": "card_border_color", "label": "Card Border Color", "default": "#d1d5db"},
+    {"type": "color", "id": "card_active_border", "label": "Active Card Border", "default": "#00bcd4"},
+    {"type": "color", "id": "discount_color", "label": "Discount Color", "default": "#00897b"},
+    {"type": "color", "id": "price_color", "label": "Price Color", "default": "#1e293b"},
+    {"type": "color", "id": "button_bg_color", "label": "Button Background Color", "default": "#00bcd4"},
+    {"type": "color", "id": "button_text_color", "label": "Button Text Color", "default": "#ffffff"}
+  ]
+}
+{% endschema %}
+
+{% liquid
+  assign variant_gid = 'gid://shopify/ProductVariant/' | append: product.variants.first.id
+  assign product_gid = 'gid://shopify/Product/' | append: product.id
+  assign shop_discounts = shop.metafields['$app:volume-discount']['all-discounts'].value
+  assign active_config = null
+  assign is_product_eligible = false
+
+  if shop_discounts
+    for discount in shop_discounts
+      if discount.appliesTo == 'all' and discount.selectedProducts.size == 0
+        assign active_config = discount
+        assign is_product_eligible = true
+        break
+      elsif discount.appliesTo == 'specific'
+        for selected_product in discount.selectedProducts
+          if selected_product.id == product_gid
+            assign active_config = discount
+            assign is_product_eligible = true
+            break
+          endif
+        endfor
+        if is_product_eligible
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  comment Generate dynamic subheading from tiers
+  assign subheading_parts = ''
+  if active_config.tiers.size > 0
+    for tier in active_config.tiers
+      if forloop.first == false
+        assign subheading_parts = subheading_parts | append: ', '
+      endif
+      assign tier_text = 'Buy ' | append: tier.minQuantity | append: ' get ' | append: tier.percentage | append: '% off'
+      assign subheading_parts = subheading_parts | append: tier_text
+    endfor
+  endif
+  endcomment
+
+  case block.settings.font_family
+    when 'arial'
+      assign font_family_css = 'Arial, Helvetica, sans-serif'
+    when 'helvetica'
+      assign font_family_css = 'Helvetica, Arial, sans-serif'
+    when 'georgia'
+      assign font_family_css = 'Georgia, serif'
+    when 'times'
+      assign font_family_css = 'Times New Roman, Times, serif'
+    when 'courier'
+      assign font_family_css = 'Courier New, Courier, monospace'
+    when 'verdana'
+      assign font_family_css = 'Verdana, Geneva, sans-serif'
+    when 'trebuchet'
+      assign font_family_css = 'Trebuchet MS, Helvetica, sans-serif'
+    when 'palatino'
+      assign font_family_css = 'Palatino Linotype, Book Antiqua, Palatino, serif'
+    else
+      assign font_family_css = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif'
+  endcase
+
+  assign themes = 'ocean_blue:#eff6ff,#bfdbfe,#1e40af,#3b82f6,#ffffff,#dbeafe,#bfdbfe,#3b82f6,#1d4ed8,#1e3a8a,#1e40af,#ffffff|rosy_red:#fef2f2,#fecdd3,#be123c,#e11d48,#ffffff,#ffe4e6,#fecdd3,#f43f5e,#be185d,#9f1239,#be123c,#ffffff|minty_green:#ecfdf5,#a7f3d0,#047857,#10b981,#ffffff,#d1fae5,#a7f3d0,#10b981,#059669,#065f46,#047857,#ffffff|sunset_orange:#fff7ed,#fed7aa,#c2410c,#f97316,#ffffff,#ffedd5,#fed7aa,#f97316,#ea580c,#9a3412,#c2410c,#ffffff|violet_purple:#f5f3ff,#ddd6fe,#6d28d9,#8b5cf6,#ffffff,#ede9fe,#ddd6fe,#8b5cf6,#7c3aed,#5b21b6,#6d28d9,#ffffff|minimal_white:#ffffff,#e0e0e0,#2c3e50,#5a6c7d,#f8f9fa,#e0f2f7,#d1d5db,#00bcd4,#00897b,#1e293b,#00bcd4,#ffffff|midnight_dark:#1f2937,#374151,#f9fafb,#d1d5db,#111827,#374151,#4b5563,#9ca3af,#10b981,#f9fafb,#f9fafb,#111827' | split: '|'
+  assign theme_preset = block.settings.theme_preset | default: 'minimal_white'
+
+  if theme_preset == 'custom'
+    assign colors = block.settings.background_color | append: ',' | append: block.settings.border_color | append: ',' | append: block.settings.heading_color | append: ',' | append: block.settings.text_color | append: ',' | append: block.settings.card_bg_color | append: ',' | append: block.settings.card_active_bg | append: ',' | append: block.settings.card_border_color | append: ',' | append: block.settings.card_active_border | append: ',' | append: block.settings.discount_color | append: ',' | append: block.settings.price_color | append: ',' | append: block.settings.button_bg_color | append: ',' | append: block.settings.button_text_color | split: ','
+  else
+    for theme in themes
+      if theme contains theme_preset
+        assign colors = theme | split: ':' | last | split: ','
+        break
+      endif
+    endfor
+  endif
+%}
+
+{% if is_product_eligible or block.settings.show_preview %}
+<style>
+#vd-{{block.id}}{--bg:{{colors[0]}};--border:{{colors[1]}};--heading:{{colors[2]}};--text:{{colors[3]}};--card-bg:{{colors[4]}};--card-active:{{colors[5]}};--card-border:{{colors[6]}};--card-active-border:{{colors[7]}};--discount:{{colors[8]}};--price:{{colors[9]}};--btn-bg:{{colors[10]}};--btn-text:{{colors[11]}};--radius:{{block.settings.widget_border_radius|default:8}}px;--card-radius:{{block.settings.card_border_radius|default:6}}px;--font:{{font_family_css}};--h-size:{{block.settings.heading_font_size|default:16}}px;--h-weight:{{block.settings.heading_font_weight|default:'600'}};--b-size:{{block.settings.body_font_size|default:13}}px;--b-weight:{{block.settings.body_font_weight|default:'400'}};width:100%;max-width:100%;margin:20px 0;font-family:var(--font);box-sizing:border-box}
+#vd-{{block.id}} .widget{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.05);box-sizing:border-box;width:100%}
+#vd-{{block.id}} .volume-header{margin-bottom:16px;width:100%}
+#vd-{{block.id}} .volume-heading{font-size:var(--h-size);font-weight:var(--h-weight);color:var(--heading);margin:0 0 6px!important;display:block!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;width:100%}
+#vd-{{block.id}} .volume-subheading{font-size:var(--b-size);font-weight:var(--b-weight);color:var(--text);margin:0!important;line-height:1.4;display:block!important;white-space:normal!important;word-break:normal!important;width:100%}
+#vd-{{block.id}} .tiers{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+#vd-{{block.id}} .tier{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--card-radius);padding:14px 16px;cursor:pointer;transition:all .2s;position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#vd-{{block.id}} .tier *{border:none!important;outline:none!important;box-shadow:none!important}
+#vd-{{block.id}} .tier:hover{border-color:var(--card-active-border);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#vd-{{block.id}} .tier:hover *{border:none!important}
+#vd-{{block.id}} .tier.active{background:var(--card-active);border-color:var(--card-active-border);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+#vd-{{block.id}} .tier.active *{border:none!important}
+#vd-{{block.id}} .tier-left{display:flex;align-items:center;gap:12px;flex:1}
+#vd-{{block.id}} .tier-left,#vd-{{block.id}} .tier-left *{border:none!important;outline:none!important;box-shadow:none!important}
+#vd-{{block.id}} .radio{width:18px;height:18px;border:2px solid var(--card-border);border-radius:50%;position:relative;flex-shrink:0}
+#vd-{{block.id}} .active .radio{border-color:var(--card-active-border)}
+#vd-{{block.id}} .active .radio::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:var(--card-active-border);border-radius:50%}
+#vd-{{block.id}} .tier-info{display:flex;flex-direction:column;gap:4px}
+#vd-{{block.id}} .quantity{font-size:calc(var(--b-size) + 1px);font-weight:var(--h-weight);color:var(--heading);word-break:normal;white-space:nowrap;border:none!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important;outline:none!important}
+#vd-{{block.id}} .quantity::before,#vd-{{block.id}} .quantity::after{display:none!important}
+#vd-{{block.id}} .tier-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#vd-{{block.id}} .unit-price{font-size:calc(var(--b-size) - 1px);font-weight:var(--b-weight);color:var(--text)}
+#vd-{{block.id}} .price-row{display:flex;align-items:center;gap:8px}
+#vd-{{block.id}} .total-price{font-size:var(--h-size);font-weight:700;color:var(--price)}
+#vd-{{block.id}} .original-price{font-size:var(--b-size);font-weight:var(--b-weight);color:var(--text);text-decoration:line-through}
+#vd-{{block.id}} .total-label{font-size:calc(var(--b-size) - 2px);font-weight:var(--b-weight);color:var(--text);text-transform:uppercase;letter-spacing:.5px}
+#vd-{{block.id}} .summary{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--card-radius);padding:14px;margin-bottom:14px}
+#vd-{{block.id}} .summary-title{font-size:var(--b-size);font-weight:var(--h-weight);color:var(--heading);margin-bottom:10px}
+#vd-{{block.id}} .summary-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:var(--b-size);font-weight:var(--b-weight)}
+#vd-{{block.id}} .summary-label{color:var(--text)}
+#vd-{{block.id}} .summary-value{font-weight:var(--h-weight);color:var(--heading)}
+#vd-{{block.id}} .summary-value.strike{text-decoration:line-through;color:var(--text)}
+#vd-{{block.id}} .savings{color:var(--discount);font-weight:700}
+#vd-{{block.id}} .btn{width:100%;background:var(--btn-bg);color:var(--btn-text);border:none;border-radius:var(--card-radius);padding:14px 20px;font-size:calc(var(--b-size) + 2px);font-weight:var(--h-weight);font-family:var(--font);cursor:pointer;transition:all .2s;text-align:center}
+#vd-{{block.id}} .btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+#vd-{{block.id}} .btn:active{transform:translateY(0)}
+@media(max-width:768px){#vd-{{block.id}} .widget{padding:16px}#vd-{{block.id}} .price-row{flex-direction:column;align-items:flex-end;gap:2px}}
+</style>
+
+<div id="vd-{{block.id}}" style="display:none">
+  <div class="widget">
+    <div class="volume-header">
+      <h3 class="volume-heading">Buy more & Save more</h3>
+      <p class="volume-subheading" id="subheading-{{block.id}}"></p>
     </div>
+    <div id="tiers-{{block.id}}" class="tiers"></div>
+    <div id="summary-{{block.id}}" class="summary" style="display:none">
+      <div class="summary-title" id="sname-{{block.id}}">Selected Tier</div>
+      <div class="summary-row"><span class="summary-label">Original Price:</span><span class="summary-value strike" id="sorig-{{block.id}}">$0.00</span></div>
+      <div class="summary-row"><span class="summary-label">Discounted Price:</span><span class="summary-value" id="stotal-{{block.id}}">$0.00</span></div>
+      <div class="summary-row"><span class="summary-label">You Save:</span><span class="summary-value savings" id="ssave-{{block.id}}">$0.00</span></div>
+    </div>
+    <button id="btn-{{block.id}}" class="btn"><span id="btxt-{{block.id}}">GRAB THIS DEAL</span></button>
   </div>
-  
-  <style>
-    .volume-block-{{ block.id }} {
-      padding: 16px;
-      border: 2px dashed {{ border_color }} !important;
-      background-color: {{ bg_color }} !important;
-      text-align: center;
-      font-family: 'Inter', sans-serif;
-      font-size: 17px;
-      border-radius: 10px;
-      margin-top: 12px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    }
-    
-    .volume-block-{{ block.id }} h3 {
-      color: {{ heading_color }} !important;
-      margin-bottom: 8px;
-      font-weight: 600;
-      font-size: 20px;
-      letter-spacing: 0.5px;
-      font-family: 'Inter', sans-serif;
-    }
-    
-    .volume-block-{{ block.id }} p {
-      color: {{ text_color }} !important;
-      line-height: 1.6;
-      font-family: 'Inter', sans-serif;
-    }
-    
-    .volume-block-{{ block.id }} strong {
-      color: {{ highlight_color }} !important;
-      font-weight: 700;
-      font-family: 'Inter', sans-serif;
-    }
-  </style>
+</div>
+
+<script>
+(function(){
+const cfg={bid:'{{block.id}}',shop:'{{shop.permanent_domain}}',pid:'{{product.id}}',vid:'{{product.variants.first.id}}',price:{{product.price|money_without_currency|remove:','|times:1}},curr:'{{shop.currency}}',did:'{{block.settings.discount_id}}',tiers:{{active_config.tiers|json}},preview:{{block.settings.show_preview|json}},eligible:{{is_product_eligible|json}}};
+let sel=null;
+const isEditor=()=>window.Shopify?.designMode;
+const show=()=>isEditor()&&cfg.preview||cfg.eligible&&cfg.tiers?.length>0;
+const fmt=(a)=>new Intl.NumberFormat('en-US',{style:'currency',currency:cfg.curr||'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(a);
+const trk=(e,d)=>{if(!isEditor())fetch(`https://your-app.fly.dev/api/${e}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shop:cfg.shop,discountId:cfg.did,configSource:'shop',...d})}).catch(e=>console.warn("⚠️",e))};
+const render=()=>{
+const c=document.getElementById(`tiers-${cfg.bid}`);
+if(!c||!cfg.tiers?.length)return;
+const sub=document.getElementById(`subheading-${cfg.bid}`);
+if(sub){
+const texts=cfg.tiers.map(t=>`Buy ${t.minQuantity} get ${t.percentage}% off`);
+sub.textContent=texts.join(', ');
+}
+cfg.tiers.forEach((t,i)=>{
+const q=t.minQuantity,orig=cfg.price*q,disc=orig*(1-t.percentage/100),unit=disc/q;
+const d=document.createElement('div');
+d.className='tier';
+d.dataset.idx=i;
+d.innerHTML=`<div class="tier-left"><div class="radio"></div><div class="tier-info"><div class="quantity">Buy ${q} for ${t.percentage}% Off</div></div></div><div class="tier-right"><span class="unit-price">${fmt(unit)} ${fmt(orig)}</span><div class="price-row"><span class="total-price">${fmt(disc)}</span></div><span class="total-label">Total ${fmt(orig)}</span></div>`;
+d.onclick=()=>select(t,i);
+c.appendChild(d);
+});
+if(cfg.tiers[0])select(cfg.tiers[0],0);
+};
+const select=(t,i)=>{
+sel={...t,index:i};
+document.querySelectorAll(`#tiers-${cfg.bid} .tier`).forEach((c,x)=>c.classList.toggle('active',x===i));
+const q=t.minQuantity,orig=cfg.price*q,disc=orig*(1-t.percentage/100),save=orig-disc;
+const els={name:`sname-${cfg.bid}`,orig:`sorig-${cfg.bid}`,total:`stotal-${cfg.bid}`,save:`ssave-${cfg.bid}`};
+Object.entries({name:`Buy ${q}${t.maxQuantity?`-${t.maxQuantity}`:'+'} for ${t.percentage}% Off`,orig:fmt(orig),total:fmt(disc),save:`Save ${fmt(save)}`}).forEach(([k,v])=>{const e=document.getElementById(els[k]);if(e)e.textContent=v});
+document.getElementById(`summary-${cfg.bid}`).style.display='block';
+document.getElementById(`btxt-${cfg.bid}`).textContent='GRAB THIS DEAL';
+};
+const init=()=>{
+const c=document.getElementById(`vd-${cfg.bid}`);
+if(!c||!show())return;
+c.style.display='block';
+render();
+document.getElementById(`btn-${cfg.bid}`).onclick=e=>{
+e.preventDefault();
+if(!sel)return alert('Please select a discount tier');
+const q=sel.minQuantity;
+trk('track-conversion',{variantId:cfg.vid,quantity:q});
+if(isEditor())return alert(`Volume discount button clicked! Would add ${q} items to cart. This is a preview - functionality will work on the live site.`);
+let f=document.querySelector('form[action*="/cart/add"]')||document.querySelector('form[action="/cart/add"]')||document.querySelector('.product-form form');
+if(!f){const b=document.querySelector('[name="add"],.btn-add-to-cart,.add-to-cart,[data-add-to-cart]');if(b)f=b.closest('form')}
+if(f){
+const qi=f.querySelector('[name="quantity"]')||f.querySelector('input[type="number"]')||f.querySelector('[data-quantity]')||f.querySelector('.quantity input')||f.querySelector('#quantity')||f.querySelector('[name="qty"]');
+if(qi)qi.value=q;
+try{f.submit()}catch(e){const b=f.querySelector('[name="add"],.add-to-cart,[data-add-to-cart],button[type="submit"]');if(b)b.click()}
+}else alert('Could not find add to cart functionality. Please add items manually.')
+};
+if(!isEditor())trk('track-widget-view');
+};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
+</script>
+{% endif %}

@@ -1,8 +1,11 @@
 api_version = "2025-01"
 
 [[extensions]]
-name = "t:name"
+name = "Product and Tiered Discount"
 handle = "product-discount"
+
+uid = "d0f68f29-1841-f67e-43fd-d817ad592eda03aa57c0"
+
 type = "function"
 
 description = "t:description"

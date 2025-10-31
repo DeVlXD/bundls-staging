@@ -1,12 +1,19 @@
 {% comment %}
-  BOGO Discount - Theme App Extension Block
+  BOGO Discount - Theme App Extension Block (Enhanced Version)
 {% endcomment %}
 
 {% schema %}
   {
     "name": "BOGO Discount",
-    "target": "section",
+    "target": "section", 
     "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_preview",
+        "label": "Show Preview (Theme Editor)",
+        "default": true,
+        "info": "Always show the block in theme editor for testing"
+      },
       {
         "type": "text",
         "id": "discount_id",
@@ -15,152 +22,603 @@
       },
       {
         "type": "select",
-        "id": "discount_type",
-        "label": "Discount Type",
+        "id": "theme_preset",
+        "label": "Theme Preset",
         "options": [
-          { "value": "BOGO", "label": "BOGO" },
-          { "value": "VOLUME", "label": "Volume" }
+          { "value": "custom", "label": "Custom Colors" },
+          { "value": "fresh_green", "label": "Fresh Green" },
+          { "value": "ocean_blue", "label": "Ocean Blue" },
+          { "value": "rosy_red", "label": "Rosy Red" },
+          { "value": "sunset_orange", "label": "Sunset Orange" },
+          { "value": "violet_purple", "label": "Violet Purple" },
+          { "value": "minimal_white", "label": "Minimal White" },
+          { "value": "midnight_dark", "label": "Midnight Dark" }
         ],
-        "default": "BOGO"
+        "default": "fresh_green",
+        "info": "Choose a preset theme or select Custom Colors to use the color options below"
+      },
+      {
+        "type": "range",
+        "id": "widget_border_radius",
+        "label": "Widget Border Radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "default": 12,
+        "unit": "px"
+      },
+      {
+        "type": "range",
+        "id": "button_border_radius",
+        "label": "Button Border Radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "default": 8,
+        "unit": "px"
+      },
+      {
+        "type": "header",
+        "content": "Custom Colors"
       },
       {
         "type": "color",
         "id": "background_color",
-        "label": "Background Color",
-        "default": "#eaf4fb"
+        "label": "Background Color", 
+        "default": "#f0f9f4"
       },
       {
         "type": "color",
         "id": "border_color",
         "label": "Border Color",
-        "default": "#3498db"
+        "default": "#22c55e"
       },
       {
-        "type": "color",
+        "type": "color", 
         "id": "heading_color",
         "label": "Heading Color",
-        "default": "#2980b9"
+        "default": "#166534"
       },
       {
         "type": "color",
-        "id": "text_color",
+        "id": "text_color", 
         "label": "Text Color",
-        "default": "#34495e"
+        "default": "#374151"
+      },
+      {
+        "type": "color",
+        "id": "button_bg_color",
+        "label": "Button Background Color",
+        "default": "#22c55e"
+      },
+      {
+        "type": "color",
+        "id": "button_text_color",
+        "label": "Button Text Color", 
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "icon_color",
+        "label": "Icon Color",
+        "default": "#22c55e"
       }
     ]
   }
-  {% endschema %}
+{% endschema %}
+
+{% assign variant_numeric_id = product.variants.first.id %}
+{% assign variant_gid = "gid://shopify/ProductVariant/" | append: variant_numeric_id %}
+{% assign config_raw = product.metafields["$app:bogo-discount"]["function-configuration"] %}
+
+{% liquid
+  assign theme_preset = block.settings.theme_preset | default: 'fresh_green'
   
-  {% assign variant_numeric_id = product.variants.first.id %}
-  {% assign variant_gid = "gid://shopify/ProductVariant/" | append: variant_numeric_id %}
-  {% assign config_raw = product.metafields["$app:bogo-discount"]["function-configuration"] %}
+  if block.settings.background_color != blank
+    assign bg_color = block.settings.background_color
+  elsif theme_preset == 'fresh_green'
+    assign bg_color = '#f0f9f4'
+  elsif theme_preset == 'ocean_blue'
+    assign bg_color = '#dbeafe'
+  elsif theme_preset == 'rosy_red'
+    assign bg_color = '#fce7f3'
+  elsif theme_preset == 'sunset_orange'
+    assign bg_color = '#fed7aa'
+  elsif theme_preset == 'violet_purple'
+    assign bg_color = '#ede9fe'
+  elsif theme_preset == 'minimal_white'
+    assign bg_color = '#ffffff'
+  elsif theme_preset == 'midnight_dark'
+    assign bg_color = '#1f2937'
+  else
+    assign bg_color = '#f0f9f4'
+  endif
   
-  {% liquid
-    assign bg_color = block.settings.background_color | default: "#eaf4fb"
-    assign border_color = block.settings.border_color | default: "#3498db"
-    assign heading_color = block.settings.heading_color | default: "#2980b9"
-    assign text_color = block.settings.text_color | default: "#34495e"
-    assign discount_id = block.settings.discount_id
-    assign discount_type = block.settings.discount_type
-  %}
+  if block.settings.border_color != blank
+    assign border_color = block.settings.border_color
+  elsif theme_preset == 'fresh_green'
+    assign border_color = '#22c55e'
+  elsif theme_preset == 'ocean_blue'
+    assign border_color = '#3b82f6'
+  elsif theme_preset == 'rosy_red'
+    assign border_color = '#ec4899'
+  elsif theme_preset == 'sunset_orange'
+    assign border_color = '#f97316'
+  elsif theme_preset == 'violet_purple'
+    assign border_color = '#8b5cf6'
+  elsif theme_preset == 'minimal_white'
+    assign border_color = '#e5e7eb'
+  elsif theme_preset == 'midnight_dark'
+    assign border_color = '#374151'
+  else
+    assign border_color = '#22c55e'
+  endif
   
-  <div id="bogo-discount-container-{{ block.id }}" style="display: none;" data-block-id="{{ block.id }}"></div>
+  if block.settings.heading_color != blank
+    assign heading_color = block.settings.heading_color
+  elsif theme_preset == 'fresh_green'
+    assign heading_color = '#166534'
+  elsif theme_preset == 'ocean_blue'
+    assign heading_color = '#1d4ed8'
+  elsif theme_preset == 'rosy_red'
+    assign heading_color = '#be185d'
+  elsif theme_preset == 'sunset_orange'
+    assign heading_color = '#ea580c'
+  elsif theme_preset == 'violet_purple'
+    assign heading_color = '#7c3aed'
+  elsif theme_preset == 'minimal_white'
+    assign heading_color = '#374151'
+  elsif theme_preset == 'midnight_dark'
+    assign heading_color = '#f3f4f6'
+  else
+    assign heading_color = '#166534'
+  endif
   
-  <script>
-    class BogoDiscountBlock {
-      constructor(blockId, containerId) {
-        this.blockId = blockId;
-        this.container = document.getElementById(containerId);
-        this.bgColor = "{{ bg_color }}";
-        this.borderColor = "{{ border_color }}";
-        this.headingColor = "{{ heading_color }}";
-        this.textColor = "{{ text_color }}";
-        this.variantId = "{{ variant_gid }}";
-        this.configRaw = `{{ config_raw }}`;
-        this.discountId = "{{ discount_id }}";
-        this.discountType = "{{ discount_type }}";
-        this.shopDomain = Shopify.shop;
-      }
+  if block.settings.text_color != blank
+    assign text_color = block.settings.text_color
+  elsif theme_preset == 'fresh_green'
+    assign text_color = '#374151'
+  elsif theme_preset == 'ocean_blue'
+    assign text_color = '#1e40af'
+  elsif theme_preset == 'rosy_red'
+    assign text_color = '#be185d'
+  elsif theme_preset == 'sunset_orange'
+    assign text_color = '#c2410c'
+  elsif theme_preset == 'violet_purple'
+    assign text_color = '#6d28d9'
+  elsif theme_preset == 'minimal_white'
+    assign text_color = '#6b7280'
+  elsif theme_preset == 'midnight_dark'
+    assign text_color = '#d1d5db'
+  else
+    assign text_color = '#374151'
+  endif
   
-      init() {
-        if (!this.configRaw || this.configRaw.trim() === "" || this.configRaw === "null") return;
+  if block.settings.button_bg_color != blank
+    assign button_bg_color = block.settings.button_bg_color
+  elsif theme_preset == 'fresh_green'
+    assign button_bg_color = '#22c55e'
+  elsif theme_preset == 'ocean_blue'
+    assign button_bg_color = '#1d4ed8'
+  elsif theme_preset == 'rosy_red'
+    assign button_bg_color = '#be185d'
+  elsif theme_preset == 'sunset_orange'
+    assign button_bg_color = '#ea580c'
+  elsif theme_preset == 'violet_purple'
+    assign button_bg_color = '#7c3aed'
+  elsif theme_preset == 'minimal_white'
+    assign button_bg_color = '#111827'
+  elsif theme_preset == 'midnight_dark'
+    assign button_bg_color = '#3b82f6'
+  else
+    assign button_bg_color = '#22c55e'
+  endif
   
-        try {
-          const config = JSON.parse(this.configRaw);
-          let matched = false;
+  if block.settings.button_text_color != blank
+    assign button_text_color = block.settings.button_text_color
+  else
+    assign button_text_color = '#ffffff'
+  endif
   
-          if (config.appliesTo === "all") {
-            matched = true;
-          } else if (config.appliesTo === "collection" && config.variantIds) {
-            matched = config.variantIds.includes(this.variantId);
-          }
+  if block.settings.icon_color != blank
+    assign icon_color = block.settings.icon_color
+  elsif theme_preset == 'fresh_green'
+    assign icon_color = '#22c55e'
+  elsif theme_preset == 'ocean_blue'
+    assign icon_color = '#3b82f6'
+  elsif theme_preset == 'rosy_red'
+    assign icon_color = '#ec4899'
+  elsif theme_preset == 'sunset_orange'
+    assign icon_color = '#f97316'
+  elsif theme_preset == 'violet_purple'
+    assign icon_color = '#8b5cf6'
+  elsif theme_preset == 'minimal_white'
+    assign icon_color = '#374151'
+  elsif theme_preset == 'midnight_dark'
+    assign icon_color = '#f3f4f6'
+  else
+    assign icon_color = '#22c55e'
+  endif
   
-          if (matched) {
-            this.render();
-            this.trackWidgetView();
-          }
-        } catch (e) {
-          console.error("Error parsing BOGO config:", e);
-        }
-      }
+  assign discount_id = block.settings.discount_id
+  assign show_preview = block.settings.show_preview
+  assign widget_border_radius = block.settings.widget_border_radius | default: 12
+  assign button_border_radius = block.settings.button_border_radius | default: 8
+%}
+
+<!-- Show immediately if preview is enabled, otherwise hide and let JS decide -->
+<div id="bogo-discount-container-{{ block.id }}" data-block-id="{{ block.id }}" 
+     {% unless show_preview %}style="display: none;"{% endunless %}>
+  <div class="bogo-discount-block bogo-block-{{ block.id }}">
+    <div class="bogo-header">
+      <div class="bogo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 12V22H4V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 7H2L4 12H20L22 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 22V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 7H7.5C6.83696 7 6.20107 6.73661 5.73223 6.26777C5.26339 5.79893 5 5.16304 5 4.5C5 3.83696 5.26339 3.20107 5.73223 2.73223C6.20107 2.26339 6.83696 2 7.5 2C8.16304 2 8.79893 2.26339 9.26777 2.73223C9.73661 3.20107 10 3.83696 10 4.5C10 5.16304 10.2634 5.79893 10.7322 6.26777C11.2011 6.73661 11.837 7 12.5 7H12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 7H16.5C17.163 7 17.7989 6.73661 18.2678 6.26777C18.7366 5.79893 19 5.16304 19 4.5C19 3.83696 18.7366 3.20107 18.2678 2.73223C17.7989 2.26339 17.163 2 16.5 2C15.837 2 15.2011 2.26339 14.7322 2.73223C14.2634 3.20107 14 3.83696 14 4.5C14 5.16304 13.7366 5.79893 13.2678 6.26777C12.7989 6.73661 12.163 7 11.5 7H12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3 class="bogo-title">BOGO Special! 🎉</h3>
+    </div>
+    <div class="bogo-content">
+      <p class="bogo-description">Buy 1 Get 1 FREE - Add another pair to cart automatically!</p>
+    </div>
+    <button class="bogo-cta-button" type="button">
+      {% if product.price %}
+        Add to Cart - Get 2 for {{ product.price | money }}
+      {% else %}
+        Add to Cart - BOGO Deal!
+      {% endif %}
+    </button>
+    {% if config_raw == blank %}
+    <p class="bogo-preview-note">
+      Preview Mode - Configure your app to activate
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .bogo-block-{{ block.id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background-color: {{ bg_color }};
+    border: 1px solid {{ border_color }};
+    border-radius: {{ widget_border_radius }}px;
+    margin: 16px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    max-width: 100%;
+  }
   
-      render() {
-        if (!this.container) return;
+  .bogo-block-{{ block.id }} .bogo-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
   
-        this.container.innerHTML = `
-          <div class="bogo-discount-block bogo-block-${this.blockId}">
-            <h3>🎉 Buy One Get One Free!</h3>
-            <p>Just add two or more of this item or other eligible items to your cart, and one item will be free!</p>
-          </div>
-        `;
+  .bogo-block-{{ block.id }} .bogo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: {{ icon_color }};
+    flex-shrink: 0;
+  }
   
-        const styles = document.createElement('style');
-        styles.textContent = `
-          .bogo-block-${this.blockId} {
-            padding: 16px;
-            border: 2px dashed ${this.borderColor} !important;
-            background-color: ${this.bgColor} !important;
-            text-align: center;
-            font-family: 'Inter', sans-serif;
-            font-size: 17px;
-            border-radius: 10px;
-            margin-top: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-          }
-          .bogo-block-${this.blockId} h3 {
-            color: ${this.headingColor} !important;
-            margin-bottom: 8px;
-            font-weight: 600;
-            font-size: 20px;
-            letter-spacing: 0.5px;
-          }
-          .bogo-block-${this.blockId} p {
-            color: ${this.textColor} !important;
-            line-height: 1.6;
-          }
-        `;
-        document.head.appendChild(styles);
-        this.container.style.display = 'block';
-      }
+  .bogo-block-{{ block.id }} .bogo-content {
+    flex: 1;
+  }
   
-      trackWidgetView() {
-        fetch("https://your-app.fly.dev/api/track-widget-view", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            shop: this.shopDomain,
-            discountId: this.discountId,
-            discountType: this.discountType
-          })
-        }).catch((err) => console.warn("Widget tracking failed:", err));
-      }
+  .bogo-block-{{ block.id }} .bogo-title {
+    color: {{ heading_color }};
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.3;
+  }
+  
+  .bogo-block-{{ block.id }} .bogo-description {
+    color: {{ heading_color }};
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    opacity: 0.9;
+  }
+
+  .bogo-block-{{ block.id }} .bogo-preview-note {
+    color: {{ text_color }};
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 0;
+    font-style: italic;
+    text-align: center;
+  }
+  
+  .bogo-block-{{ block.id }} .bogo-cta-button {
+    background-color: {{ button_bg_color }};
+    color: {{ button_text_color }};
+    border: none;
+    border-radius: {{ button_border_radius }}px;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  .bogo-block-{{ block.id }} .bogo-cta-button:hover {
+    filter: brightness(0.9);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+  
+  .bogo-block-{{ block.id }} .bogo-cta-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  @media (max-width: 768px) {
+    .bogo-block-{{ block.id }} {
+      padding: 16px;
+      gap: 14px;
     }
+    
+    .bogo-block-{{ block.id }} .bogo-title {
+      font-size: 16px;
+    }
+    
+    .bogo-block-{{ block.id }} .bogo-description {
+      font-size: 13px;
+    }
+    
+    .bogo-block-{{ block.id }} .bogo-cta-button {
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  console.log("🎯 BOGO Script Starting for block {{ block.id }}");
   
-    document.addEventListener('DOMContentLoaded', function () {
-      const blockId = "{{ block.id }}";
-      const containerId = "bogo-discount-container-{{ block.id }}";
-      const bogoBlock = new BogoDiscountBlock(blockId, containerId);
-      bogoBlock.init();
-    });
-  </script>
+  // Configuration from Liquid variables
+  const bogoConfig = {
+    blockId: {{ block.id | json }},
+    variantId: {{ variant_gid | json }},
+    configRaw: {{ config_raw | json }},
+    discountId: {{ discount_id | json }},
+    shopDomain: {{ shop.permanent_domain | json }},
+    showPreview: {{ show_preview | json }}
+  };
   
+  console.log("⚙️ BOGO Config:", bogoConfig);
+  
+  // Enhanced theme editor detection
+  function isInThemeEditor() {
+    return window.location.pathname.includes('/admin/themes') || 
+           window.location.search.includes('preview_theme_id') ||
+           window.location.search.includes('oseid') ||
+           window.location.hash.includes('theme_store_id') ||
+           window.Shopify?.designMode === true ||
+           document.body.classList.contains('theme-editor') ||
+           window.parent !== window; // Often in iframe during editing
+  }
+  
+  // Check if discount should be active
+  function shouldShowDiscount() {
+    console.log("🔍 Checking if discount should show...");
+    
+    // Always show in theme editor if preview is enabled
+    if (isInThemeEditor() && bogoConfig.showPreview) {
+      console.log("📝 In Theme Editor with preview enabled - showing");
+      return true;
+    }
+    
+    // If no config, don't show on live site
+    if (!bogoConfig.configRaw || bogoConfig.configRaw.trim() === "" || bogoConfig.configRaw === "null") {
+      console.log("❌ No discount config found");
+      return false;
+    }
+    
+    try {
+      const config = JSON.parse(bogoConfig.configRaw);
+      console.log("📋 Parsed config:", config);
+      
+      let matched = false;
+      
+      if (config.appliesTo === "all") {
+        matched = true;
+        console.log("✅ Discount applies to all products");
+      } else if (config.appliesTo === "collection" && config.variantIds) {
+        matched = config.variantIds.includes(bogoConfig.variantId);
+        console.log(`🎯 Checking variant ${bogoConfig.variantId} in collection:`, matched);
+      }
+      
+      return matched;
+    } catch (e) {
+      console.error("❌ Error parsing BOGO config:", e);
+      return false;
+    }
+  }
+  
+  // Analytics functions
+  function trackWidgetView() {
+    // Skip tracking in Theme Editor
+    if (isInThemeEditor()) {
+      console.log("📝 Skipping tracking in Theme Editor");
+      return;
+    }
+    
+    console.log("📊 Tracking widget view");
+    
+    fetch("https://your-app.fly.dev/api/track-widget-view", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        shop: bogoConfig.shopDomain,
+        discountId: bogoConfig.discountId,
+        discountType: 'BOGO'
+      })
+    })
+    .then(response => response.json())
+    .then(data => console.log("✅ Widget view tracked:", data))
+    .catch(error => console.warn("⚠️ Widget tracking failed:", error));
+  }
+  
+  function trackConversion() {
+    // Skip tracking in Theme Editor
+    if (isInThemeEditor()) {
+      console.log("📝 Skipping conversion tracking in Theme Editor");
+      return;
+    }
+    
+    console.log("🎯 Tracking conversion");
+    
+    fetch("https://your-app.fly.dev/api/track-conversion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        shop: bogoConfig.shopDomain,
+        discountId: bogoConfig.discountId,
+        discountType: 'BOGO',
+        variantId: bogoConfig.variantId
+      })
+    })
+    .then(response => response.json())
+    .then(data => console.log("✅ Conversion tracked:", data))
+    .catch(error => console.warn("⚠️ Conversion tracking failed:", error));
+  }
+  
+  // Initialize the discount block
+  function initBogo() {
+    const container = document.getElementById('bogo-discount-container-{{ block.id }}');
+    
+    if (!container) {
+      console.log("❌ BOGO container not found");
+      return;
+    }
+    
+    // If preview is disabled, check if discount should show
+    if (!bogoConfig.showPreview && !shouldShowDiscount()) {
+      console.log("🚫 Discount should not show - keeping hidden");
+      container.style.display = 'none';
+      return;
+    }
+    
+    // Show the discount block
+    console.log("✅ Showing BOGO discount block");
+    container.style.display = 'block';
+    
+    // Track that the widget was viewed (only on live site)
+    if (!isInThemeEditor()) {
+      trackWidgetView();
+    }
+    
+    // Set up button functionality
+    const button = container.querySelector('.bogo-cta-button');
+    
+    if (button) {
+      console.log("✅ BOGO Button found, adding click handler");
+      
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        console.log("🚀 BOGO Button clicked!");
+        
+        // Track the conversion (only on live site)
+        if (!isInThemeEditor()) {
+          trackConversion();
+        }
+        
+        // Show alert in theme editor
+        if (isInThemeEditor()) {
+          alert("BOGO button clicked! This is a preview - functionality will work on the live site.");
+          return;
+        }
+        
+        // Try multiple approaches to find and submit the form
+        let productForm = document.querySelector('form[action*="/cart/add"]');
+        
+        if (!productForm) {
+          productForm = document.querySelector('form[action="/cart/add"]');
+        }
+        
+        if (!productForm) {
+          productForm = document.querySelector('.product-form form');
+        }
+        
+        if (!productForm) {
+          const addToCartBtn = document.querySelector('[name="add"], .btn-add-to-cart, .add-to-cart, [data-add-to-cart]');
+          if (addToCartBtn) {
+            productForm = addToCartBtn.closest('form');
+          }
+        }
+        
+        console.log("🔍 Found form:", productForm);
+        
+        if (productForm) {
+          // Try different approaches to find quantity input
+          let quantityInput = productForm.querySelector('[name="quantity"]');
+          
+          if (!quantityInput) {
+            quantityInput = productForm.querySelector('input[type="number"]') ||
+                           productForm.querySelector('[data-quantity]') ||
+                           productForm.querySelector('.quantity input') ||
+                           productForm.querySelector('#quantity') ||
+                           productForm.querySelector('[name="qty"]');
+          }
+          
+          console.log("🔢 Found quantity input:", quantityInput);
+          
+          if (quantityInput) {
+            quantityInput.value = 2; // Set to 2 for BOGO
+            console.log("📊 Set quantity to:", quantityInput.value);
+            
+            try {
+              productForm.submit();
+              console.log("✅ Form submitted successfully");
+            } catch (error) {
+              console.log("❌ Form submit failed:", error);
+              const addBtn = productForm.querySelector('[name="add"], .add-to-cart, [data-add-to-cart]');
+              if (addBtn) {
+                addBtn.click();
+              }
+            }
+          } else {
+            console.log("❌ No quantity input found - trying double submit");
+            try {
+              productForm.submit();
+              setTimeout(() => productForm.submit(), 500);
+            } catch (error) {
+              const addBtn = productForm.querySelector('[name="add"], .add-to-cart, [data-add-to-cart], button[type="submit"]');
+              if (addBtn) {
+                addBtn.click();
+                setTimeout(() => addBtn.click(), 500);
+              }
+            }
+          }
+        } else {
+          console.log("❌ Could not find any product form");
+          alert('Could not find add to cart functionality. Please add items manually.');
+        }
+      });
+    }
+  }
+  
+  // Initialize immediately or wait for DOM
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBogo);
+  } else {
+    initBogo();
+  }
+  
+  console.log("✨ BOGO Script Complete for block {{ block.id }}");
+})();
+</script>

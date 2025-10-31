@@ -1,21 +1,45 @@
+// app/routes/app.upgrade.jsx
 import { redirect } from "@remix-run/node";
-import { authenticate, MONTHLY_PLAN, ANNUAL_PLAN } from "../shopify.server";
+import { authenticate } from "../shopify.server";
+import {
+  MONTHLY_PLAN, 
+  ANNUAL_PLAN,
+  PRO_MONTHLY_PLAN,
+  PRO_ANNUAL_PLAN,
+  PREMIUM_MONTHLY_PLAN,
+  PREMIUM_ANNUAL_PLAN
+} from "../planConstants";
 
 export const loader = async ({ request }) => {
   const { billing, session } = await authenticate.admin(request);
-  let { shop } = session;
-  let myShop = shop.replace(/\.myshopify\.com$/, "");
+  const { shop } = session;
+  const url = new URL(request.url);
+  
+  // Get plan parameters from URL
+  const planTier = url.searchParams.get("plan") || "Pro";
+  const interval = url.searchParams.get("interval") || "monthly";
 
-  await billing.require({
-    plans: [MONTHLY_PLAN, ANNUAL_PLAN],
-    onFailure: async () => billing.request({
-      plan: MONTHLY_PLAN,
-      isTest: true,
-      returnUrl: `https://admin.shopify.com/store/${myShop}/apps/${process.env.APP_NAME}/app/pricing`,
-    }),
+  const myShop = shop.replace(/\.myshopify\.com$/, "");
+
+  // Only Pro plans available for new subscriptions
+  const selectedPlan = interval === "annual" ? PRO_ANNUAL_PLAN : PRO_MONTHLY_PLAN;
+
+  const result = await billing.require({
+    plans: [selectedPlan],
+    isTest: true,
+    onFailure: async () =>
+      billing.request({
+        plan: selectedPlan,
+        isTest: true,
+        returnUrl: `https://admin.shopify.com/store/${myShop}/apps/${process.env.APP_NAME}/app/pricing`,
+      }),
   });
 
-  redirect("/app");
+  // If we get a URL, redirect to Shopify billing page
+  if (result?.url) {
+    return redirect(result.url);
+  }
 
-  // App logic
+  // If user already has this plan, redirect to pricing
+  return redirect("/app/pricing");
 };
